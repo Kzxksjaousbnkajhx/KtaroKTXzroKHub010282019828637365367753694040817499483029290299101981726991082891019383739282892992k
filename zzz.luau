@@ -1,5 +1,16 @@
 if getgenv().__KRYZEX_HUB_LOADED then
-	return
+	local existingVisible = false
+	pcall(function()
+		local existingGui = game:GetService("CoreGui"):FindFirstChild("Nousigi Hub GUI")
+		if existingGui then
+			existingGui.Enabled = true
+			existingVisible = true
+		end
+	end)
+	if existingVisible then
+		return
+	end
+	getgenv().__KRYZEX_HUB_LOADED = nil
 end
 
 repeat
@@ -395,20 +406,26 @@ until game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("Main (min
 	or (game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("Main"))
 local b = game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("Main (minimal)")
 	or (game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("Main"))
-repeat
-	wait()
-until b:FindFirstChild("ChooseTeam")
-repeat
-	task.wait()
+local teamDeadline = os.clock() + 10
+local chooseTeam = b:FindFirstChild("ChooseTeam")
+while b.Parent and (not chooseTeam or not chooseTeam.Visible) and os.clock() < teamDeadline do
+	task.wait(0.1)
+	chooseTeam = b:FindFirstChild("ChooseTeam")
+end
+if chooseTeam and chooseTeam.Visible then
 	pcall(function()
-		local choose = b:FindFirstChild("ChooseTeam")
-		if choose then
-			local isPirate = Settings["Select Team"] == "Pirate"
-			FireButton(choose.Container[isPirate and "Pirates" or "Marines"].Frame.TextButton)
-			wait(1)
+		local isPirate = Settings["Select Team"] == "Pirate"
+		local teamName = isPirate and "Pirates" or "Marines"
+		local teamButton = chooseTeam:FindFirstChild("Container")
+			and chooseTeam.Container:FindFirstChild(teamName)
+			and chooseTeam.Container[teamName]:FindFirstChild("Frame")
+			and chooseTeam.Container[teamName].Frame:FindFirstChild("TextButton")
+		if teamButton then
+			FireButton(teamButton)
+			task.wait(1)
 		end
 	end)
-until not b.Parent or not b:FindFirstChild("ChooseTeam") or not b.ChooseTeam.Visible
+end
 game:GetService("GuiService").SelectedObject = nil
 repeat
 	wait()
@@ -423,13 +440,9 @@ getgenv().ExploitReq = (syn and syn.request)
 	or request
 	or requests
 getgenv().request = getgenv().request or getgenv().ExploitReq
-if getgenv().LoadScript then
-	return print("Double UI")
-end
 getgenv().CheckPlaceId = game.PlaceId == 100117331123089 and 100117331123089 or 7449423635
 getgenv().CheckPlaceId2 = game.PlaceId == 4442272183 and 4442272183 or 79091703265657
 getgenv().CheckPlaceId3 = game.PlaceId == 2753915549 and 2753915549 or 85211729168715
-getgenv().LoadScript = true
 local t = game.Players.LocalPlayer
 getgenv().getupvalue = debug.getupvalue
 getgenv().getupvalues = debug.getupvalues
@@ -441,9 +454,197 @@ game:GetService("Players").LocalPlayer.Idled:connect(function()
 	wait(1)
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end)
-local A = loadstring(game:HttpGet("https://raw.githubusercontent.com/Kzxksjaousbnkajhx/KtaroKTXzroKHub010282019828637365367753694040817499483029290299101981726991082891019383739282892992k/refs/heads/main/Zzzzz"))()
+local LibraryUrl = "https://raw.githubusercontent.com/Kzxksjaousbnkajhx/KtaroKTXzroKHub010282019828637365367753694040817499483029290299101981726991082891019383739282892992k/refs/heads/main/Zzzzz"
+local LibraryOk, A = pcall(function()
+	local source = game:HttpGet(LibraryUrl)
+	assert(type(source) == "string" and #source > 0, "UI library returned empty source")
+	local chunk, compileError = loadstring(source)
+	assert(type(chunk) == "function", tostring(compileError or "UI library compilation failed"))
+	return chunk()
+end)
+if not LibraryOk or type(A) ~= "table" or type(A.CreateWindow) ~= "function" then
+	warn("[Kryzex Hub] UI library failed to load: " .. tostring(A))
+	return
+end
+
+A.Options = type(A.Options) == "table" and A.Options or {}
+A.SetLanguage = A.SetLanguage or function() end
+A.FlushDefaults = A.FlushDefaults or function() end
+A.CreateNoti = function(setting)
+	setting = type(setting) == "table" and setting or {}
+	if type(A.Notify) == "function" then
+		return A:Notify({
+			Title = setting.Title or "Kryzex Hub",
+			Desc = setting.Desc or setting.Description or setting.Content or "",
+			Duration = setting.ShowTime or setting.Duration or setting.Timeshow or 5,
+		}, true)
+	end
+end
+
+local function copySetting(setting)
+	local result = {}
+	if type(setting) == "table" then
+		for key, value in pairs(setting) do
+			result[key] = value
+		end
+	end
+	return result
+end
+
+local function registerOption(name, optionType, setting, pageName, sectionName, control)
+	name = tostring(name or (setting and (setting.Title or setting.Text)) or "")
+	if name == "" then
+		return nil
+	end
+	local option = {
+		name = name,
+		type = optionType,
+		value = setting and setting.Default,
+		text = name,
+		FunctionCreate = control,
+		Page_Name = pageName,
+		Section_Name = sectionName,
+	}
+	A.Options[name] = option
+	return option
+end
+
+A.CreateMain = function(setting)
+	setting = copySetting(setting)
+	local rawMain = A:CreateWindow({
+		Title = setting.Title or "Kryzex Hub | Blox Fruits",
+		Desc = setting.Desc or setting.Subtitle or "",
+		Image = setting.Image,
+	})
+	assert(type(rawMain) == "table" and type(rawMain.AddTab) == "function", "new UI library did not return a valid window")
+	local legacyMain = {}
+	function legacyMain.CreatePage(pageSetting)
+		pageSetting = copySetting(pageSetting)
+		local pageName = tostring(pageSetting.Page_Name or pageSetting.Page_Title or "Page")
+		local rawPage = rawMain:AddTab(pageName)
+		assert(type(rawPage) == "table" and type(rawPage.AddSection) == "function", "UI tab creation failed: " .. pageName)
+		local legacyPage = {}
+		function legacyPage.CreateSection(sectionName)
+			sectionName = tostring(sectionName or "Section")
+			local rawSection = rawPage:AddSection(sectionName)
+			assert(type(rawSection) == "table", "UI section creation failed: " .. sectionName)
+			local legacySection = {}
+			function legacySection.CreateToggle(setting, callback)
+				local config = copySetting(setting)
+				local option = registerOption(config.Title or config.Text, "toggle", config, pageName, sectionName)
+				local original = callback or config.Callback or function() end
+				config.Callback = function(value)
+					if option then option.value = value end
+					return original(value)
+				end
+				local control = rawSection:AddToggle(nil, config)
+				if option then option.FunctionCreate = control end
+				return control
+			end
+			function legacySection.CreateButton(setting, callback)
+				local config = copySetting(setting)
+				local option = registerOption(config.Title or config.Text, "button", config, pageName, sectionName)
+				config.Callback = callback or config.Callback or config.Func or function() end
+				local control = rawSection:AddButton(config)
+				if option then option.FunctionCreate = control end
+				return control
+			end
+			function legacySection.CreateDropdown(setting, callback)
+				local config = copySetting(setting)
+				config.Values = config.Values or config.List or config.Options or {}
+				local optionType = config.Slider and "slider_dropdown" or ((config.Selected or config.Multi) and "priority_dropdown" or "dropdown")
+				local option = registerOption(config.Title or config.Text, optionType, config, pageName, sectionName)
+				local original = callback or config.Callback or function() end
+				config.Callback = function(...)
+					local values = table.pack(...)
+					if option then
+						if values.n >= 2 and type(option.value) == "table" then
+							option.value[values[1]] = values[2]
+						elseif values[1] ~= nil then
+							option.value = values[1]
+						end
+					end
+					return original(table.unpack(values, 1, values.n))
+				end
+				local rawControl = rawSection:AddDropdown(nil, config)
+				local control = {}
+				function control.SetValue(value) return rawControl:SetValue(value) end
+				function control.GetValue() return rawControl:GetValue() end
+				function control.SetSubValue(key, value)
+					if type(option) == "table" and type(option.value) == "table" then
+						option.value[key] = value
+					end
+					if rawControl.SetSubValue then return rawControl:SetSubValue(key, value) end
+				end
+				function control.GetNewList(list) return rawControl:GetNewList(list) end
+				function control.ClearText(value) return rawControl:ClearText(value) end
+				if option then option.FunctionCreate = control end
+				return control
+			end
+			function legacySection.CreateSlider(setting, callback)
+				local config = copySetting(setting)
+				local option = registerOption(config.Title or config.Text, "slider", config, pageName, sectionName)
+				local original = callback or config.Callback or function() end
+				config.Callback = function(value)
+					if option then option.value = value end
+					return original(value)
+				end
+				local control = rawSection:AddSlider(config)
+				if option then option.FunctionCreate = control end
+				return control
+			end
+			function legacySection.CreateLabel(setting)
+				local text = type(setting) == "table" and (setting.Title or setting.Text) or setting
+				text = tostring(text or "")
+				local option = registerOption(text, "textlabel", { Default = text }, pageName, sectionName)
+				local rawControl = rawSection:AddLabel(text)
+				local control = {}
+				function control.SetText(value)
+					if option then option.text = tostring(value); option.value = option.text end
+					return rawControl:SetText(value)
+				end
+				function control.GetText() return option and option.text or text end
+				function control.SetColor(value) return rawControl.SetColor(value) end
+				if option then option.FunctionCreate = control end
+				return control
+			end
+			function legacySection.CreateBox(setting, callback)
+				local config = copySetting(setting)
+				config.Numeric = config.Numeric or config.Number or false
+				local option = registerOption(config.Title or config.Text, "box", config, pageName, sectionName)
+				local original = callback or config.Callback or function() end
+				config.Callback = function(value)
+					if option then option.value = value end
+					return original(value)
+				end
+				local control = rawSection:AddInput(nil, config)
+				if option then option.FunctionCreate = control end
+				return control
+			end
+			function legacySection.CreateBind(setting, callback)
+				local config = copySetting(setting)
+				config.Callback = callback or config.Callback or function() end
+				local rawControl = rawSection:AddKeyBind(config)
+				local control = {}
+				function control.Set(value) return rawControl:Set(value) end
+				function control.Get() return rawControl:Get() end
+				function control.SetMode(value) return rawControl:SetMode(value) end
+				function control.GetMode() return rawControl:GetMode() end
+				function control.GetState() return rawControl:GetState() end
+				return control
+			end
+			return legacySection
+		end
+		return legacyPage
+	end
+	return legacyMain
+end
+
 pcall(A.SetLanguage, Settings["Language"] or "vi")
 Main = guardUI(A.CreateMain({ Title = "Kryzex Hub | Blox Fruits", Desc = "Kryzex Hub | Blox Fruits" }), "Main")
+if type(A.SetVisible) == "function" then
+	pcall(A.SetVisible, true)
+end
 PageShop = Main.CreatePage({ Page_Name = "Shop", Page_Title = "Shop" })
 getgenv().Options = A.Options
 SectionShopMisc = PageShop.CreateSection("Misc Shop")
@@ -21382,5 +21583,10 @@ NoticeSection.CreateLabel({ Title = "KX7F-29QZ-4M8V-1R6P-AX03" })
 NoticeSection.CreateLabel({ Title = "9VQ2-MX71-K4ZR-8P0L-DF56" })
 NoticeSection.CreateLabel({ Title = "R6TP-0KXA-93VM-QZ41-7NED" })
 NoticeSection.CreateLabel({ Title = "Z4N8-QL2P-71XF-0RKM-6V9A" })
-pcall(A.FlushDefaults)
+if type(A.FlushDefaults) == "function" then
+	pcall(A.FlushDefaults)
+end
+if type(A.SetVisible) == "function" then
+	pcall(A.SetVisible, true)
+end
 getgenv().__KRYZEX_HUB_LOADED = true
