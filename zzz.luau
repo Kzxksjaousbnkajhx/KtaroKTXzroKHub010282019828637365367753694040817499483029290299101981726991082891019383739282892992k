@@ -1,7 +1,5 @@
-
-
-if getgenv().__BF_LOADED then
-	return getgenv().__BF_RESULT
+if getgenv().__KRYZEX_HUB_LOADED then
+	return
 end
 
 repeat
@@ -148,7 +146,7 @@ local function scanQuestTitle()
 	end
 	if candidate and not _scanWarned then
 		_scanWarned = true
-		warn("[win] quest counter label found outside a 'quest' path, not used: " .. candidate:GetFullName())
+		warn("[Kryzex Hub] quest counter label found outside a 'quest' path, not used: " .. candidate:GetFullName())
 	end
 	return nil
 end
@@ -158,7 +156,7 @@ function GetQuestTitle()
 	if not pg then
 		return nil
 	end
-	
+
 	for _, hudName in ipairs({ "Main", "Main (minimal)" }) do
 		local main = pg:FindFirstChild(hudName)
 		local q = main and main:FindFirstChild("Quest")
@@ -171,7 +169,7 @@ function GetQuestTitle()
 			end
 		end
 	end
-	
+
 	local tr = pg:FindFirstChild("TrackedQuestFrame")
 	if tr then
 		local on = (tr:IsA("ScreenGui") and tr.Enabled) or (tr:IsA("GuiObject") and tr.Visible)
@@ -282,8 +280,8 @@ end
 
 Settings = {}
 HttpService = game:GetService("HttpService")
-FolderName = "W"
-SaveFileNameGame = "-BloxFruitW.json"
+FolderName = "Kryzex Hub"
+SaveFileNameGame = "-BloxFruitsKryzex.json"
 SaveFileName = game.Players.LocalPlayer.Name .. SaveFileNameGame
 
 pcall(function()
@@ -443,1898 +441,9 @@ game:GetService("Players").LocalPlayer.Idled:connect(function()
 	wait(1)
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end)
-local A = (function()
-
-local Players = game:GetService("Players")
-local UIS = game:GetService("UserInputService")
-local TS = game:GetService("TweenService")
-local CoreGui = game:GetService("CoreGui")
-
-local GUI_NAME = "Nousigi Hub GUI"
-local AUX_NAME = "Wrench Menu Aux"
-
-local FLUSH_FALLBACK_SECONDS = 20
-
-local Theme = {
-	Bg = Color3.fromRGB(13, 13, 22),
-	Panel = Color3.fromRGB(19, 19, 32),
-	Row = Color3.fromRGB(27, 27, 44),
-	RowHover = Color3.fromRGB(36, 36, 58),
-	Accent = Color3.fromRGB(255, 255, 255),
-	Text = Color3.fromRGB(235, 235, 245),
-	SubText = Color3.fromRGB(140, 140, 165),
-	Off = Color3.fromRGB(46, 46, 66),
-	Stroke = Color3.fromRGB(255, 255, 255),
-}
-
-local Lib = { Options = {} }
-local VI = {
-
-["ESP"]="ESP",
-["Farming Other"]="Farm Khác",
-["Farming"]="Farm",
-["Fruit and Raid, Dungeon"]="Trái, Raid, Dungeon",
-["Get and Upgrade Items"]="Lấy & Nâng Cấp Đồ",
-["Hold and Select Skill"]="Giữ & Chọn Skill",
-["LocalPlayer"]="Người Chơi",
-["PVP"]="PVP",
-["Sea Event"]="Sự Kiện Biển",
-["Setting Farm"]="Cài Đặt Farm",
-["Setting"]="Cài Đặt",
-["Shop"]="Cửa Hàng",
-["Stack Farming"]="Farm Chồng",
-["Status And Server"]="Trạng Thái & Server",
-["Tab Webhook"]="Webhook",
-["Upgrade Race"]="Nâng Cấp Tộc",
-["Volcano Event"]="Sự Kiện Núi Lửa",
-
-["Abilities Shop"]="Cửa Hàng Kỹ Năng",
-["Attack All Mobs"]="Đánh Mọi Quái",
-["Auto Boss"]="Tự Đánh Boss",
-["Auto Kill Mob"]="Tự Giết Quái",
-["Auto World"]="Tự Chuyển Thế Giới",
-["Berry"]="Berry",
-["Boat Setting"]="Cài Đặt Thuyền",
-["Boss Darkbeard"]="Boss Darkbeard",
-["Boss Dough King"]="Boss Dough King",
-["Boss Rip Indra"]="Boss Rip Indra",
-["Boss Soul Reaper"]="Boss Soul Reaper",
-["Devil Fruit"]="Trái Ác Quỷ",
-["Dungeon"]="Dungeon",
-["Event Easter"]="Sự Kiện Phục Sinh",
-["Event Game"]="Sự Kiện Game",
-["Farm Chest"]="Farm Rương",
-["Farm Observation"]="Farm Ken",
-["Farming Material"]="Farm Nguyên Liệu",
-["Farming Volcano"]="Farm Núi Lửa",
-["Fighting Shop"]="Cửa Hàng Võ",
-["Fishing"]="Câu Cá",
-["Fully Volcano"]="Núi Lửa Trọn Gói",
-["Get Items"]="Lấy Vật Phẩm",
-["Hold Skills"]="Giữ Skill",
-["Join Dungeon"]="Vào Dungeon",
-["Kill Trial"]="Giết Trial",
-["Kitsune Event"]="Sự Kiện Kitsune",
-["Leviathan Event"]="Sự Kiện Leviathan",
-["Local Player"]="Người Chơi",
-["MISC PVP"]="PVP Khác",
-["Mastery Farm"]="Farm Mastery",
-["Mastery Weapon"]="Mastery Vũ Khí",
-["Misc Shop"]="Cửa Hàng Khác",
-["Multi Raid"]="Raid Nhiều Người",
-["Quest Dragon"]="Nhiệm Vụ Dragon",
-["Race Draco"]="Tộc Draco",
-["Race Normal"]="Tộc Thường",
-["Race V4"]="Tộc V4",
-["Raid Law"]="Raid Law",
-["Raids"]="Raid",
-["Select Skills"]="Chọn Skill",
-["Server"]="Server",
-["Settings"]="Cài Đặt",
-["Settings Volcano"]="Cài Đặt Núi Lửa",
-["Status"]="Trạng Thái",
-["Upgrade Weapon"]="Nâng Cấp Vũ Khí",
-["win Status UI"]="Thanh Trạng Thái win",
-["Webhook"]="Webhook",
-
-["% Health Player"]="% Máu Người Chơi",
-["Account Buy Chip"]="Tài Khoản Mua Chip",
-["Account Pick Slot Raid"]="Tài Khoản Chọn Slot Raid",
-["Account Start Dungeon"]="Tài Khoản Bắt Đầu Dungeon",
-["Acient One Draco Status"]="Trạng Thái Acient One Draco",
-["Acient One Status"]="Trạng Thái Acient One",
-["Attack Burst"]="Số Đòn Mỗi Nhịp",
-["Attack Darkbeard"]="Đánh Darkbeard",
-["Attack Dough King"]="Đánh Dough King",
-["Attack Multi Segments Leviathan"]="Đánh Nhiều Đoạn Leviathan",
-["Attack No Animation "]="Đánh Không Hoạt Ảnh ",
-["Attack Rip Indra"]="Đánh Rip Indra",
-["Attack Soul Reaper"]="Đánh Soul Reaper",
-["Auto Accept Quest Fishing"]="Tự Nhận Nhiệm Vụ Câu Cá",
-["Auto Aimbot"]="Tự Ngắm",
-["Auto Aimbot Gun"]="Tự Ngắm Súng",
-["Auto Attack All Mob and Boss"]="Tự Đánh Mọi Quái và Boss",
-["Auto Attack Dungeon"]="Tự Đánh Dungeon",
-["Auto Attack Leviathan"]="Tự Đánh Leviathan",
-["Auto Awake Fruit"]="Tự Thức Tỉnh Trái",
-["Auto Buy Boat Beast Hunter"]="Tự Mua Thuyền Beast Hunter",
-["Auto Buy Chip and Attack Law"]="Tự Mua Chip và Đánh Law",
-["Auto Buy Gear"]="Tự Mua Gear",
-["Auto Buy Gear Draco"]="Tự Mua Gear Draco",
-["Auto Buy Haki Color"]="Tự Mua Màu Haki",
-["Auto Buy Legendary Sword"]="Tự Mua Kiếm Huyền Thoại",
-["Auto Buy Spy"]="Tự Mua Spy",
-["Auto CDK"]="Tự Làm CDK",
-["Auto Change Dragonstorm When Kill Boat"]="Tự Đổi Dragonstorm Khi Giết Thuyền",
-["Auto Change Dragonstorm With Skull Guitar"]="Tự Đổi Dragonstorm Với Skull Guitar",
-["Auto Chest"]="Tự Nhặt Rương",
-["Auto Chest Hop"]="Tự Nhặt Rương Và Đổi Server",
-["Auto Choose Gears"]="Tự Chọn Gear",
-["Auto Click"]="Tự Click",
-["Auto Collect Berry"]="Tự Nhặt Berry",
-["Auto Collect Bone"]="Tự Nhặt Xương",
-["Auto Collect Egg"]="Tự Nhặt Trứng",
-["Auto Collect Egg Easter"]="Tự Nhặt Trứng Phục Sinh",
-["Auto Collect Soul Ember"]="Tự Nhặt Soul Ember",
-["Auto Craft Item Shark Anchor"]="Tự Chế Shark Anchor",
-["Auto Crafting Volcanic Magnet"]="Tự Chế Volcanic Magnet",
-["Auto Destroy IDK"]="Tự Phá IDK",
-["Auto Dodge Skill Mobs"]="Tự Né Skill Quái",
-["Auto Dodge Skill Seabeast"]="Tự Né Skill Seabeast",
-["Auto Dodge Skill Terrorshark"]="Tự Né Skill Terrorshark",
-["Auto Elite Hunter"]="Tự Săn Elite",
-["Auto Event Prehistoric Island"]="Tự Làm Sự Kiện Đảo Tiền Sử",
-["Auto Factory"]="Tự Đánh Nhà Máy",
-["Auto Farm Mastery 600 Melees"]="Tự Farm Mastery 600 Võ",
-["Auto Farm Mastery 600 Sword In Inventory"]="Tự Farm Mastery 600 Kiếm Trong Kho",
-["Auto Find Leviathan"]="Tự Tìm Leviathan",
-["Auto Find Mirage"]="Tự Tìm Mirage",
-["Auto Find Prehistoric Island"]="Tự Tìm Đảo Tiền Sử",
-["Auto Finish Train Draco Quest"]="Tự Hoàn Thành Nhiệm Vụ Luyện Draco",
-["Auto Finish Train Quest"]="Tự Hoàn Thành Nhiệm Vụ Luyện",
-["Auto Fire Shoot Heart Leviathan"]="Tự Bắn Tim Leviathan",
-["Auto Fishing"]="Tự Câu Cá",
-["Auto Get Cyborg"]="Tự Lấy Cyborg",
-["Auto Get Cyborg Hop Collect Chest"]="Tự Lấy Cyborg, Đổi Server Nhặt Rương",
-["Auto Get Fully Cyborg"]="Tự Lấy Cyborg Trọn Gói",
-["Auto Get Ghoul"]="Tự Lấy Ghoul",
-["Auto Get Rainbow Haki"]="Tự Lấy Haki Cầu Vồng",
-["Auto Join Dungeon"]="Tự Vào Dungeon",
-["Auto Load Script"]="Tự Tải Lại Script",
-["Auto Multi Raid"]="Tự Raid Nhiều Người",
-["Auto New World"]="Tự Qua Thế Giới 2",
-["Auto Open Chest"]="Tự Mở Rương",
-["Auto Pick Card Dungeon"]="Tự Chọn Thẻ Dungeon",
-["Auto Pirate Raid"]="Tự Đánh Raid Hải Tặc",
-["Auto Pull Lever"]="Tự Kéo Cần Gạt",
-["Auto Quest Dojo Trainer"]="Tự Nhận Nhiệm Vụ Dojo",
-["Auto Quest Dragon Hunter"]="Tự Nhận Nhiệm Vụ Dragon Hunter",
-["Auto Quest [Katakuri/Bone/Tyrant]"]="Tự Nhận Nhiệm Vụ [Katakuri/Xương/Tyrant]",
-["Auto Raid"]="Tự Raid",
-["Auto Repair Ur Ship"]="Tự Sửa Thuyền",
-["Auto Reset Character"]="Tự Reset Nhân Vật",
-["Auto Saber"]="Tự Lấy Saber",
-["Auto Sea Event"]="Tự Làm Sự Kiện Biển",
-["Auto Sea Event With Friend"]="Tự Làm Sự Kiện Biển Cùng Bạn",
-["Auto Sell Fishing"]="Tự Bán Đồ Câu Cá",
-["Auto Slap Battle"]="Tự Slap Battle",
-["Auto Soul Guitar"]="Tự Lấy Soul Guitar",
-["Auto Spawn Kitsune Island"]="Tự Gọi Đảo Kitsune",
-["Auto Start Leviathan"]="Tự Bắt Đầu Leviathan",
-["Auto Stats"]="Tự Cộng Điểm",
-["Auto Store Fruit"]="Tự Cất Trái",
-["Auto Summon Rip Indra"]="Tự Triệu Hồi Rip Indra",
-["Auto Summon Soul Ember"]="Tự Triệu Hồi Soul Ember",
-["Auto TTK"]="Tự Lấy TTK",
-["Auto Third World"]="Tự Qua Thế Giới 3",
-["Auto Touch Pad Haki"]="Tự Chạm Bệ Haki",
-["Auto Trade Azure Ember"]="Tự Đổi Azure Ember",
-["Auto Trade Bone"]="Tự Đổi Xương",
-["Auto Translate"]="Tự Dịch",
-["Auto Trial"]="Tự Làm Trial",
-["Auto Trial Draco"]="Tự Làm Trial Draco",
-["Auto Turn On Buso"]="Tự Bật Buso",
-["Auto Turn On Observation"]="Tự Bật Ken",
-["Auto Turn On V3"]="Tự Bật V3",
-["Auto Turn On V3 Near Door"]="Tự Bật V3 Gần Cửa",
-["Auto Turn On V4"]="Tự Bật V4",
-["Auto Tushita"]="Tự Lấy Tushita",
-["Auto Tween To Event Fishing Spot"]="Tự Bay Tới Điểm Câu Sự Kiện",
-["Auto UP Observation V2"]="Tự Nâng Ken V2",
-["Auto Upgrade Gun Inventory"]="Tự Nâng Cấp Súng Trong Kho",
-["Auto Upgrade Race V2-V3"]="Tự Nâng Tộc V2-V3",
-["Auto Upgrade Race V2-V3 Draco"]="Tự Nâng Tộc V2-V3 Draco",
-["Auto Upgrade Sword Inventory"]="Tự Nâng Cấp Kiếm Trong Kho",
-["Auto Yama"]="Tự Lấy Yama",
-["Auto Yoru Mini"]="Tự Lấy Yoru Mini",
-["Auto Yoru Mini (Hop Server)"]="Tự Lấy Yoru Mini (Đổi Server)",
-["Auto rejoin Disconnect"]="Tự Vào Lại Khi Mất Kết Nối",
-["Banana Hub Notification"]="Thông Báo",
-["Black Leg"]="Black Leg",
-["Black Screen"]="Màn Hình Đen",
-["Blox Fruit"]="Blox Fruit",
-["Blox Fruit Sniper Shop"]="Cửa Hàng Sniper Trái",
-["Boost Fps"]="Tăng FPS",
-["Bring All Mobs"]="Gom Toàn Bộ Quái",
-["Bring Mob"]="Gom Quái",
-["Bring Mob Count"]="Số Lượng Quái Gom",
-["Buso Haki [ $25,000 Beli ]"]="Buso Haki [ $25,000 Beli ]",
-["Buy Blox Fruit Sniper Shop"]="Mua Ở Cửa Hàng Sniper Trái",
-["Buy Dual Flintlock"]="Mua Dual Flintlock",
-["Buy Race Cyborg"]="Mua Tộc Cyborg",
-["Buy Race Ghoul"]="Mua Tộc Ghoul",
-["Buy Spy"]="Mua Spy",
-["Change JumpPower"]="Đổi Sức Nhảy",
-["Change Size Reel"]="Đổi Kích Thước Cuộn",
-["Change Speed Boat"]="Đổi Tốc Độ Thuyền",
-["Change Team"]="Đổi Phe",
-["Change WalkSpeed"]="Đổi Tốc Độ Chạy",
-["Collect Chest When Server Spawn\10God's Chalice or Fist of Darkness"]="Nhặt Rương Khi Server Có\10God's Chalice hoặc Fist of Darkness",
-["Copy Config"]="Sao Chép Cấu Hình",
-["Copy JobId"]="Sao Chép JobId",
-["Death Step"]="Death Step",
-["Distance Farm Aura"]="Khoảng Cách Aura Farm",
-["Distance Teleport Y"]="Khoảng Cách Dịch Chuyển Y",
-["Dragon Breath"]="Dragon Breath",
-["Dragon Talon"]="Dragon Talon",
-["Drive Boat To Hydra"]="Lái Thuyền Tới Hydra",
-["Drive Boat To Tiki"]="Lái Thuyền Tới Tiki",
-["ESP Berry"]="ESP Berry",
-["ESP Fruit"]="ESP Trái",
-["ESP Island"]="ESP Đảo",
-["ESP Player"]="ESP Người Chơi",
-["ESP Tab"]="Tab ESP",
-["Electric Claw"]="Electric Claw",
-["Electro"]="Electro",
-["Elite"]="Elite",
-["Eyes Summon Tyrant"]="Mắt Triệu Hồi Tyrant",
-["Farm Mastery"]="Farm Mastery",
-["Farm Material"]="Farm Nguyên Liệu",
-["Farm Observation"]="Farm Ken",
-["Farm Observation [ Hop Server ]"]="Farm Ken [ Đổi Server ]",
-["Farming"]="Farm",
-["Farming Other"]="Farm Khác",
-["Fishman Karate"]="Fishman Karate",
-["Fix UI Button Game"]="Sửa Nút UI Game",
-["Fly Boat"]="Thuyền Bay",
-["Frozen Dimension"]="Frozen Dimension",
-["Fruit and Raid and Dungeon Tab"]="Tab Trái, Raid và Dungeon",
-["Fully Event Prehistoric Island"]="Sự Kiện Đảo Tiền Sử Trọn Gói",
-["Fully Trial Draco"]="Trial Draco Trọn Gói",
-["Get Fruit In Inventory Low Beli"]="Lấy Trái Trong Kho Khi Ít Beli",
-["Get and Upgrade Items Tab"]="Tab Lấy & Nâng Cấp Đồ",
-["God Human"]="God Human",
-["Health %"]="Máu %",
-["Hop Find Berry"]="Đổi Server Tìm Berry",
-["Hop Find Darkbeard"]="Đổi Server Tìm Darkbeard",
-["Hop Find Dough King"]="Đổi Server Tìm Dough King",
-["Hop Find Katakuri"]="Đổi Server Tìm Katakuri",
-["Hop Server"]="Đổi Server",
-["Hop Server Find Boss"]="Đổi Server Tìm Boss",
-["Hop Server Find Boss Cursed Captain"]="Đổi Server Tìm Boss Cursed Captain",
-["Hop Server Less People"]="Đổi Server Ít Người",
-["Hop Server [ Haki color or Legendary Sword]"]="Đổi Server [ Màu Haki hoặc Kiếm Huyền Thoại ]",
-["Hop Server [ Next Night or Near Full Moon > 2m ]"]="Đổi Server [ Đêm Sau hoặc Gần Trăng Tròn > 2p ]",
-["Hop Server [Trial Or Pull Lever]"]="Đổi Server [Trial hoặc Kéo Cần Gạt]",
-["Hop Sever Raid"]="Đổi Server Raid",
-["Ignore Attack Katakuri"]="Bỏ Qua Đánh Katakuri",
-["Ignore Collect Bone [ Fully ]"]="Bỏ Qua Nhặt Xương [ Trọn Gói ]",
-["Ignore Craft Volcanic Magnet [ Fully Draco ]"]="Bỏ Qua Chế Volcanic Magnet [ Draco Trọn Gói ]",
-["Ignore Craft Volcanic Magnet [ Fully ]"]="Bỏ Qua Chế Volcanic Magnet [ Trọn Gói ]",
-["Input Discord Ping (Everyone/ID)"]="Nhập Ping Discord (Everyone/ID)",
-["Input JobId Normal And JobId win"]="Nhập JobId Thường Và JobId win",
-["Input JumpPower"]="Nhập Sức Nhảy",
-["Input Url Webhook"]="Nhập URL Webhook",
-["Input WalkSpeed"]="Nhập Tốc Độ Chạy",
-["Join JobId"]="Vào JobId",
-["Just Use Skill when Player Active Ken"]="Chỉ Dùng Skill Khi Người Chơi Bật Ken",
-["Kill All Boss"]="Giết Mọi Boss",
-["Kill Aura Only Raid And Volcano"]="Kill Aura Chỉ Raid Và Núi Lửa",
-["Kill Aura With DragonStorm"]="Kill Aura Với DragonStorm",
-["Kill Boss"]="Giết Boss",
-["Kill Mob"]="Giết Quái",
-["Kill players When complete Trial"]="Giết Người Chơi Khi Xong Trial",
-["Load config in Web"]="Tải Cấu Hình Từ Web",
-["LocalPlayer"]="Người Chơi",
-["Min Player Join Dungeon"]="Số Người Tối Thiểu Vào Dungeon",
-["Mirage"]="Mirage",
-["Moon"]="Trăng",
-["Multi Find Leviathan"]="Tìm Leviathan Nhiều Người",
-["Multi Trial"]="Trial Nhiều Người",
-["Next Time Spawn Fist of Darkness or God's Chalice"]="Lần Sau Xuất Hiện Fist of Darkness hoặc God's Chalice",
-["No Frog"]="Không Ếch",
-["Noclip"]="Xuyên Tường",
-["Noti Profile"]="Thông Báo Hồ Sơ",
-["Observation haki [ $750,000 Beli ]"]="Ken Haki [ $750,000 Beli ]",
-["Open Color"]="Mở Màu",
-["Open Devil Fruit Shop"]="Mở Cửa Hàng Trái Ác Quỷ",
-["Open Devil Fruit Shop Mirage"]="Mở Cửa Hàng Trái Ác Quỷ Mirage",
-["Open Easter Shop"]="Mở Cửa Hàng Phục Sinh",
-["Open Gui Server Browser (Low Player and Ping)"]="Mở Danh Sách Server (Ít Người, Ping Thấp)",
-["Open Title"]="Mở Danh Hiệu",
-["PVP Tab"]="Tab PVP",
-["Ping Everyone/Id Discord"]="Ping Everyone/ID Discord",
-["PlaceId: "]="PlaceId: ",
-["Prehistoric Island"]="Đảo Tiền Sử",
-["Push Data To Web ( just push when join game,if push again plz rejoin )"]="Đẩy Dữ Liệu Lên Web ( chỉ đẩy khi vào game, muốn đẩy lại hãy vào lại game )",
-["Random Devil Fruit"]="Trái Ác Quỷ Ngẫu Nhiên",
-["Redeem Code"]="Nhập Code",
-["Refresh Boss"]="Làm Mới Boss",
-["Refresh Player"]="Làm Mới Người Chơi",
-["Remove Notifications"]="Xoá Thông Báo",
-["Reroll Race"]="Đổi Tộc",
-["Reset Character Buy Boat"]="Reset Nhân Vật Khi Mua Thuyền",
-["Reset Stats"]="Reset Điểm",
-["Reset Teleport [ Beta ]"]="Reset Dịch Chuyển [ Beta ]",
-["Sanguine Art"]="Sanguine Art",
-["Save Position Fishing"]="Lưu Vị Trí Câu Cá",
-["Sea Event Tab"]="Tab Sự Kiện Biển",
-["Select Account Join"]="Chọn Tài Khoản Vào",
-["Select Bait"]="Chọn Mồi",
-["Select Boat"]="Chọn Thuyền",
-["Select Boss"]="Chọn Boss",
-["Select Card Priority"]="Chọn Thẻ Ưu Tiên",
-["Select Difficulty"]="Chọn Độ Khó",
-["Select Friend"]="Chọn Bạn",
-["Select Gear V4"]="Chọn Gear V4",
-["Select Island"]="Chọn Đảo",
-["Select Material"]="Chọn Nguyên Liệu",
-["Select Method Aimbot"]="Chọn Kiểu Ngắm",
-["Select Method Farm"]="Chọn Kiểu Farm",
-["Select Method Farm Mastery"]="Chọn Kiểu Farm Mastery",
-["Select Method Hop CDK"]="Chọn Kiểu Đổi Server CDK",
-["Select Method Kill Golem"]="Chọn Kiểu Giết Golem",
-["Select Mob"]="Chọn Quái",
-["Select Npc"]="Chọn NPC",
-["Select Owner Boat Beast Hunter Shoot Heart"]="Chọn Chủ Thuyền Beast Hunter Bắn Tim",
-["Select Owner Boat Find Leviathan"]="Chọn Chủ Thuyền Tìm Leviathan",
-["Select Player Multi Raid"]="Chọn Người Chơi Raid Nhiều Người",
-["Select Player PVP"]="Chọn Người Chơi PVP",
-["Select Players Multi"]="Chọn Nhiều Người Chơi",
-["Select Quest Fishing"]="Chọn Nhiệm Vụ Câu Cá",
-["Select Raid"]="Chọn Raid",
-["Select Rarity Fruit"]="Chọn Độ Hiếm Trái",
-["Select Sea Events"]="Chọn Sự Kiện Biển",
-["Select Stats"]="Chọn Điểm Cộng",
-["Select Team"]="Chọn Phe",
-["Select Weapon"]="Chọn Vũ Khí",
-["Select Weapon Attack Trial"]="Chọn Vũ Khí Đánh Trial",
-["Select Weapon Dungeon"]="Chọn Vũ Khí Dungeon",
-["Select Weapon Kill Golem"]="Chọn Vũ Khí Giết Golem",
-["Select Weapons Fix Lava"]="Chọn Vũ Khí Sửa Dung Nham",
-["Select Weapons Use Skill"]="Chọn Vũ Khí Dùng Skill",
-["Select Zone"]="Chọn Khu Vực",
-["Set Delay "]="Đặt Độ Trễ ",
-["Setting Farm"]="Cài Đặt Farm",
-["Setting Hold and Select Skill"]="Cài Đặt Giữ Và Chọn Skill",
-["Setting Tab"]="Tab Cài Đặt",
-["Sharkman Karate"]="Sharkman Karate",
-["Shop"]="Cửa Hàng",
-["Show Item"]="Hiện Vật Phẩm",
-["Show win Status UI"]="Hiện Thanh Trạng Thái win",
-["Skyjump [ $10,000 Beli ]"]="Skyjump [ $10,000 Beli ]",
-["Soru [ $100,000 Beli ]"]="Soru [ $100,000 Beli ]",
-["Spam Join"]="Spam Vào",
-["Speed Boat Auto Drive"]="Tốc Độ Thuyền Tự Lái",
-["Speed Tween "]="Tốc Độ Bay ",
-["Stack Farming"]="Farm Chồng",
-["Stack Train With Trial Race"]="Luyện Chồng Cùng Trial Tộc",
-["Start Farm"]="Bắt Đầu Farm",
-["Status And Server"]="Trạng Thái & Server",
-["Status Fishing :"]="Trạng Thái Câu Cá :",
-["Status SPY"]="Trạng Thái SPY",
-["Stop Tween"]="Dừng Bay",
-["Summon Darkbeard"]="Triệu Hồi Darkbeard",
-["Summon Dough King"]="Triệu Hồi Dough King",
-["Summon Katakuri"]="Triệu Hồi Katakuri",
-["Summon Soul Reaper"]="Triệu Hồi Soul Reaper",
-["SuperHuman"]="SuperHuman",
-["Tab Webhook"]="Webhook",
-["Teleport Acient Clock"]="Dịch Chuyển Acient Clock",
-["Teleport Boat Other CFrame if Rough Sea"]="Dịch Chuyển Thuyền Sang CFrame Khác Nếu Biển Động",
-["Teleport Frozen Dimension"]="Dịch Chuyển Frozen Dimension",
-["Teleport Mirage"]="Dịch Chuyển Mirage",
-["Teleport New World"]="Dịch Chuyển Thế Giới 2",
-["Teleport Old World"]="Dịch Chuyển Thế Giới 1",
-["Teleport Player"]="Dịch Chuyển Tới Người Chơi",
-["Teleport Prehistoric Island"]="Dịch Chuyển Đảo Tiền Sử",
-["Teleport Thid Sea"]="Dịch Chuyển Thế Giới 3",
-["Teleport To Fruit"]="Dịch Chuyển Tới Trái",
-["Teleport To Fruit [ Hop Server ]"]="Dịch Chuyển Tới Trái [ Đổi Server ]",
-["Teleport To Island"]="Dịch Chuyển Tới Đảo",
-["Teleport To Kitsune Island"]="Dịch Chuyển Tới Đảo Kitsune",
-["Teleport To Npc"]="Dịch Chuyển Tới NPC",
-["Teleport Y if low health"]="Dịch Chuyển Y Khi Ít Máu",
-["Teleport your boat to current Position"]="Dịch Chuyển Thuyền Tới Vị Trí Hiện Tại",
-["Time Delay Kill"]="Thời Gian Trễ Khi Giết",
-["Time Hop Server"]="Thời Gian Đổi Server",
-["Timer"]="Bộ Đếm",
-["Timer Server"]="Bộ Đếm Server",
-["Toggle GUI"]="Bật/Tắt Menu",
-["Tween Boat To Frozen Dimension"]="Bay Thuyền Tới Frozen Dimension",
-["Tween Safe if have Items"]="Bay An Toàn Nếu Có Vật Phẩm",
-["Tween Until Have Sea Event"]="Bay Cho Tới Khi Có Sự Kiện Biển",
-["Upgrade Race Tab"]="Tab Nâng Cấp Tộc",
-["Use Click M1 Fruit For Sea Event"]="Dùng Click M1 Trái Cho Sự Kiện Biển",
-["Use Click M1 Fruit Leviathan"]="Dùng Click M1 Trái Cho Leviathan",
-["Use Click M1 Skull Guitar For Sea Event"]="Dùng Click M1 Skull Guitar Cho Sự Kiện Biển",
-["Use Click M1 Skull Guitar Leviathan"]="Dùng Click M1 Skull Guitar Cho Leviathan",
-["Use Dragonstorm For Sea Event"]="Dùng Dragonstorm Cho Sự Kiện Biển",
-["Use Method Teleport [ Risk ]"]="Dùng Dịch Chuyển [ Rủi Ro ]",
-["Use Portal Teleport"]="Dùng Cổng Dịch Chuyển",
-["Use Skill when Kill Player"]="Dùng Skill Khi Giết Người Chơi",
-["Use Submarine Teleport"]="Dùng Tàu Ngầm Dịch Chuyển",
-["Use Your Boat Beast Hunter"]="Dùng Thuyền Của Bạn Cho Beast Hunter",
-["Use skill fast dont hold"]="Dùng Skill Nhanh Không Giữ",
-["Value Collect Chest to Hop"]="Số Rương Nhặt Để Đổi Server",
-["Value Damage Multi Segments"]="Giá Trị Sát Thương Nhiều Đoạn",
-["Value Speed Boat"]="Giá Trị Tốc Độ Thuyền",
-["Value Speed Fly Boat"]="Giá Trị Tốc Độ Thuyền Bay",
-["Value Speed Tween Boat"]="Giá Trị Tốc Độ Bay Thuyền",
-["Values Azure Ember"]="Số Lượng Azure Ember",
-["Volcano Event Tab"]="Tab Sự Kiện Núi Lửa",
-["Walk On Water"]="Đi Trên Nước",
-["Webhook Destroy IDK"]="Webhook Phá IDK",
-["Webhook Find Leviathan"]="Webhook Tìm Leviathan",
-["Webhook Find Mirage"]="Webhook Tìm Mirage",
-["Webhook Find Prehistoric Island"]="Webhook Tìm Đảo Tiền Sử",
-["Webhook Store Fruit"]="Webhook Cất Trái",
-["White Screen"]="Màn Hình Trắng",
-["Will Back When over 10km"]="Tự Quay Về Khi Xa Hơn 10km",
-["Language"]="Ngôn Ngữ",
-
-["Account Start Dungeon"]="Tài Khoản Bắt Đầu Dungeon",
-["Auto Attack Mob and go next Floor"]="Tự đánh quái và qua tầng kế tiếp",
-["Auto Craft and Auto Find and Auto Attack and Fix\10 Auto Trial and auto Train Race and Buy Gear and Choose Gear"]="Tự chế, tự tìm, tự đánh và sửa\10Tự làm Trial, tự luyện tộc, mua và chọn Gear",
-["Beli >= 2m"]="Beli >= 2m",
-["Beli >= 500k"]="Beli >= 500k",
-["Change Race Draco plz"]="Hãy đổi tộc Draco",
-["Dodge Only Skill Kameha and waterbeam"]="Chỉ né skill Kameha và waterbeam",
-["Done Craft Volcanic Magnet"]="Đã chế xong Volcanic Magnet",
-["Done Get Rainbow Haki"]="Đã lấy xong Haki Cầu Vồng",
-["Done Pull Lever"]="Đã kéo xong cần gạt",
-["Done Shark Anchor"]="Đã xong Shark Anchor",
-["Done Trial"]="Đã xong Trial",
-["Done V3"]="Đã xong V3",
-["Done V3 Draco"]="Đã xong V3 Draco",
-["Frag >= 5k"]="Frag >= 5k",
-["Frozen Dimension Spawned"]="Frozen Dimension đã xuất hiện",
-["Full Sword Legendary"]="Đủ Kiếm Huyền Thoại",
-["Gather every same-name mob in range (up to 40) instead of Bring Mob Count"]="Gom mọi quái cùng tên trong tầm (tối đa 40) thay vì theo Số Lượng Quái Gom",
-["Get Tushita and Yama"]="Lấy Tushita và Yama",
-["Hop Full Moon"]="Đổi Server Tìm Trăng Tròn",
-["Hop if u have God chalice and teleport in safezone"]="Đổi server nếu có God's Chalice và dịch chuyển vào vùng an toàn",
-["It may take a bit longer to translate the first time."]="Lần dịch đầu tiên có thể hơi lâu.",
-["Mastery >= 350"]="Mastery >= 350",
-["Mirage Island Spawned"]="Đảo Mirage đã xuất hiện",
-["Not Support Material"]="Không hỗ trợ nguyên liệu",
-["Not Valkyrie Helm or not Mirror Fractal"]="Không có Valkyrie Helm hoặc Mirror Fractal",
-["Not have Prehistoric Island"]="Chưa có Đảo Tiền Sử",
-["Only Farm Boat and Fish and TerrorShark"]="Chỉ farm Thuyền, Cá và TerrorShark",
-["Only Farm Boat and Seabeast"]="Chỉ farm Thuyền và Seabeast",
-["Please enable the damage counter so I can calculate the damage dealt to that segment.\10plz Turn on multi Segments first."]="Hãy bật bộ đếm sát thương để tính sát thương lên đoạn đó.\10Hãy bật nhiều đoạn trước.",
-["Plz Turn Off"]="Hãy tắt",
-["Prehistoric Island Spawned"]="Đảo Tiền Sử đã xuất hiện",
-["Rip Indra Dont Spawn"]="Rip Indra chưa xuất hiện",
-["Show what the script is doing at the top of the screen"]="Hiện script đang làm gì ở đầu màn hình",
-["Successfully Copy Config"]="Đã sao chép cấu hình",
-["Successfully Fire Shoot Heart Leviathan"]="Đã bắn tim Leviathan",
-["Turn On Attack Darkbeard Plz"]="Hãy bật Đánh Darkbeard",
-["Turn On Attack Dough King Plz"]="Hãy bật Đánh Dough King",
-["Turn On Attack Soul Reaper Plz"]="Hãy bật Đánh Soul Reaper",
-["Turn On Auto Attack Leviathan, plz"]="Hãy bật Tự Đánh Leviathan",
-["Turn On Auto Get Cyborg plz"]="Hãy bật Tự Lấy Cyborg",
-["Turn On Auto Raid Plz"]="Hãy bật Tự Raid",
-["Turn On Farm Observation plz"]="Hãy bật Farm Ken",
-["Turn On Kill Boss plz"]="Hãy bật Giết Boss",
-["Turn On Start Farm Plz"]="Hãy bật Bắt Đầu Farm",
-["Turn on before Start Attack and Turn on Auto Trial"]="Bật trước khi bắt đầu đánh và bật Tự Làm Trial",
-["Waint Raid Castle"]="Đang chờ Raid Castle",
-["Waiting 20s for check raid castle if dont have will Server"]="Chờ 20s kiểm tra Raid Castle, nếu không có sẽ đổi server",
-["Waiting Berry spawn"]="Đang chờ Berry xuất hiện",
-["Waiting Boss Captain Elephant"]="Đang chờ Boss Captain Elephant",
-["Waiting Boss Spawn"]="Đang chờ Boss xuất hiện",
-["Wating Boss Spawn"]="Đang chờ Boss xuất hiện",
-["Waiting Elite Hunter"]="Đang chờ Elite Hunter",
-["Wating Fruit"]="Đang chờ Trái",
-["When Kill Boat and Fish and TerrorShark use Dragonstorm\10Kill Seabeast use Seabeast"]="Khi giết Thuyền, Cá và TerrorShark dùng Dragonstorm\10Giết Seabeast dùng Seabeast",
-["When there's a sea event, it will stop to fight, and after finishing the fight, it will continue tweening"]="Khi có sự kiện biển sẽ dừng lại đánh, đánh xong sẽ tiếp tục bay",
-["[You already own this item.]"]="[Bạn đã sở hữu vật phẩm này.]",
-["auto Start Event and Auto kill golem, Auto Fix Volcano"]="Tự bắt đầu sự kiện, tự giết golem, tự sửa núi lửa",
-["if u spawn in tiki it will reset for buy boat"]="Nếu xuất hiện ở Tiki sẽ reset để mua thuyền",
-["u can change value hop chest in Tab Farming Other"]="Có thể đổi số rương để đổi server ở tab Farm Khác",
-["u haved Yoru Mini"]="Bạn đã có Yoru Mini",
-["u need have 3 haki legendary,\10it will auto chest, kill Elite Hunter Find Chalice,\10Summon And Kill Rip Indra"]="Cần có 3 haki huyền thoại,\10sẽ tự nhặt rương, giết Elite Hunter tìm Chalice,\10Triệu hồi và giết Rip Indra",
-["will auto turn on race \10if have players near door"]="Tự bật tộc \10nếu có người chơi gần cửa",
-["Recommended: 350. If you\226\128\153re farming spots close to each other, use a higher speed"]="Khuyến nghị: 350. Nếu các điểm farm gần nhau, hãy dùng tốc độ cao hơn",
-["There\226\128\153s still a chance of a misclick"]="Vẫn có khả năng bấm nhầm",
-["That's enough training for today... Come back tomorrow and we can continue.\10 or dont support Belt Currently"]="Hôm nay luyện đủ rồi... Mai quay lại luyện tiếp nhé.\10 hoặc hiện chưa hỗ trợ Belt",
-["Turn On after Status Full Moon|( Will Full Moon In >= 0 Minutes )"]="Bật sau khi trạng thái là Trăng Tròn|( Trăng Tròn sau >= 0 phút )",
-}
-
-Lib.Lang = "en"
-local refreshers = {}
-
-local function tr(s)
-	if Lib.Lang == "vi" and type(s) == "string" then
-		return VI[s] or s
-	end
-	return s
-end
-Lib.tr = tr
-
-local function bind(fn)
-	pcall(fn)
-	refreshers[#refreshers + 1] = fn
-end
-
-function Lib.SetLanguage(code)
-	Lib.Lang = (code == "vi" or code == "Tiếng Việt") and "vi" or "en"
-	for _, fn in ipairs(refreshers) do
-		pcall(fn)
-	end
-end
-local conns = {}
-local pending = {}
-local flushed = false
-local fallbackArmed = false
-
-local function track(c)
-	conns[#conns + 1] = c
-	return c
-end
-
-local function new(class, props, parent)
-	local inst = Instance.new(class)
-	for k, v in pairs(props) do
-		inst[k] = v
-	end
-	if parent then
-		inst.Parent = parent
-	end
-	return inst
-end
-
-local function corner(inst, r)
-	return new("UICorner", { CornerRadius = UDim.new(0, r) }, inst)
-end
-
-local function stroke(inst, color, thickness)
-	return new("UIStroke", { Color = color, Thickness = thickness or 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, inst)
-end
-
-local function tween(inst, props, t)
-	TS:Create(inst, TweenInfo.new(t or 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props):Play()
-end
-
-local function esc(s)
-	return (tostring(s):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
-end
-
-local function isSelf(a)
-	return type(a) == "table" and a.__wrench == true
-end
-
-local function norm(a, b, c)
-	if isSelf(a) then
-		return b, c
-	end
-	return a, b
-end
-
-local function val(a, b)
-	if isSelf(a) then
-		return b
-	end
-	return a
-end
-
-local function isPress(input)
-	return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
-end
-
-local function isMove(input)
-	return input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch
-end
-
-local function mount(gui)
-	pcall(function()
-		if syn and syn.protect_gui then
-			syn.protect_gui(gui)
-		end
-	end)
-	local ok = pcall(function()
-		gui.Parent = CoreGui
-	end)
-	if not ok or gui.Parent == nil then
-		gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	end
-end
-
-local function purge()
-	pcall(function()
-		for _, c in ipairs(CoreGui:GetChildren()) do
-			if c.Name == GUI_NAME or c.Name == AUX_NAME then
-				c:Destroy()
-			end
-		end
-	end)
-end
-
-local function makeDraggable(handle, target, onTap)
-	local dragging = false
-	local startInput, startPos, moved = nil, nil, 0
-	handle.InputBegan:Connect(function(input)
-		if not isPress(input) then
-			return
-		end
-		dragging = true
-		moved = 0
-		startInput = input.Position
-		startPos = target.Position
-		local c
-		c = input.Changed:Connect(function()
-			if input.UserInputState == Enum.UserInputState.End then
-				dragging = false
-				c:Disconnect()
-				if onTap and moved < 6 then
-					onTap()
-				end
-			end
-		end)
-	end)
-	track(UIS.InputChanged:Connect(function(input)
-		if dragging and isMove(input) then
-			local d = input.Position - startInput
-			moved = math.max(moved, d.Magnitude)
-			target.Position =
-				UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
-		end
-	end))
-end
-
-local function queueDefault(fn, ...)
-	if flushed then
-		task.spawn(fn, ...)
-		return
-	end
-	pending[#pending + 1] = table.pack(fn, ...)
-	if not fallbackArmed then
-		fallbackArmed = true
-		task.delay(FLUSH_FALLBACK_SECONDS, function()
-			Lib.FlushDefaults()
-		end)
-	end
-end
-
-function Lib.FlushDefaults()
-	if flushed then
-		return
-	end
-	flushed = true
-	local list = pending
-	pending = {}
-	task.spawn(function()
-		for _, p in ipairs(list) do
-			task.spawn(p[1], table.unpack(p, 2, p.n))
-			task.wait()
-		end
-	end)
-end
-
-local function ensureAux()
-	if Lib._aux and Lib._aux.Parent then
-		return Lib._aux
-	end
-	local aux = new("ScreenGui", {
-		Name = AUX_NAME,
-		ResetOnSpawn = false,
-		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		DisplayOrder = 1000,
-		IgnoreGuiInset = true,
-	})
-	mount(aux)
-	Lib._aux = aux
-	Lib._notiHolder = new("Frame", {
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -12, 1, -12),
-		Size = UDim2.new(0, 280, 1, -24),
-	}, aux)
-	new("UIListLayout", {
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		VerticalAlignment = Enum.VerticalAlignment.Bottom,
-		Padding = UDim.new(0, 6),
-	}, Lib._notiHolder)
-	return aux
-end
-
-function Lib.CreateNoti(a, b)
-	local cfg = a
-	if isSelf(a) then
-		cfg = b
-	end
-	if type(cfg) ~= "table" then
-		cfg = {}
-	end
-	ensureAux()
-	Lib._notiN = (Lib._notiN or 0) + 1
-	local card = new("CanvasGroup", {
-		BackgroundColor3 = Theme.Panel,
-		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		GroupTransparency = 1,
-		LayoutOrder = Lib._notiN,
-	}, Lib._notiHolder)
-	corner(card, 8)
-	stroke(card, Theme.Accent, 1)
-	new("UIPadding", {
-		PaddingTop = UDim.new(0, 8),
-		PaddingBottom = UDim.new(0, 8),
-		PaddingLeft = UDim.new(0, 10),
-		PaddingRight = UDim.new(0, 10),
-	}, card)
-	new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }, card)
-	new("TextLabel", {
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		Text = tr(tostring(cfg.Title or "Notice")),
-		Font = Enum.Font.GothamBold,
-		TextSize = 13,
-		TextColor3 = Theme.Accent,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextWrapped = true,
-		LayoutOrder = 1,
-	}, card)
-	new("TextLabel", {
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		Text = tr(tostring(cfg.Desc or "")),
-		Font = Enum.Font.Gotham,
-		TextSize = 12,
-		TextColor3 = Theme.Text,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextWrapped = true,
-		LayoutOrder = 2,
-	}, card)
-	tween(card, { GroupTransparency = 0 }, 0.2)
-	task.delay(tonumber(cfg.ShowTime) or 5, function()
-		if card.Parent then
-			tween(card, { GroupTransparency = 1 }, 0.25)
-			task.wait(0.3)
-			card:Destroy()
-		end
-	end)
-end
-
-function Lib.SetVisible(v)
-	if Lib._gui then
-		Lib._gui.Enabled = v and true or false
-	end
-	getgenv().UIToggled = v and true or false
-end
-
-function Lib.Destroy()
-	for _, c in ipairs(conns) do
-		pcall(function()
-			c:Disconnect()
-		end)
-	end
-	conns = {}
-	refreshers = {}
-	purge()
-	Lib._gui, Lib._aux = nil, nil
-end
-
-function Lib.CreateMain(a, b)
-	local cfg = a
-	if isSelf(a) then
-		cfg = b
-	end
-	cfg = type(cfg) == "table" and cfg or {}
-
-	purge()
-	local gui = new("ScreenGui", {
-		Name = GUI_NAME,
-		ResetOnSpawn = false,
-		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		DisplayOrder = 999,
-		IgnoreGuiInset = true,
-	})
-	mount(gui)
-	Lib._gui = gui
-	getgenv().UIToggled = true
-	ensureAux()
-
-	local cam = workspace.CurrentCamera
-	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
-	local w = math.clamp(vp.X - 40, 320, 700)
-	local h = math.clamp(vp.Y - 60, 240, 400)
-	local twoCols = w >= 520
-	local CW = twoCols and 112 or 150 
-	local colW = (w - 32 - (twoCols and 8 or 0)) / (twoCols and 2 or 1)
-
-	local frame = new("Frame", {
-		Name = "Window",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 0),
-		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = Theme.Bg,
-		BorderSizePixel = 0,
-		ClipsDescendants = true,
-	}, gui)
-	corner(frame, 12)
-	local frameStroke = stroke(frame, Theme.Accent, 1.5)
-	frameStroke.Transparency = 0.35
-
-	local titleBar = new("Frame", {
-		Name = "TitleBar",
-		Size = UDim2.new(1, 0, 0, 42),
-		BackgroundTransparency = 1,
-	}, frame)
-	local sub = tostring(cfg.Desc or ""):gsub("^%s*%-%s*", "")
-	sub = (sub ~= "" and (sub .. "  -  ") or "") .. os.date("%A")
-	new("TextLabel", {
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 14, 0, 4),
-		Size = UDim2.new(1, -90, 0, 18),
-		RichText = true,
-		Text = '<font color="#FFFFFF"><b>KX</b></font>  <b>' .. esc(cfg.Title or "Menu") .. "</b>",
-		Font = Enum.Font.Gotham,
-		TextSize = 14,
-		TextColor3 = Theme.Text,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-	}, titleBar)
-	new("TextLabel", {
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 14, 0, 22),
-		Size = UDim2.new(1, -90, 0, 14),
-		Text = sub,
-		Font = Enum.Font.Gotham,
-		TextSize = 11,
-		TextColor3 = Theme.SubText,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-	}, titleBar)
-	local closeBtn = new("TextButton", {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -8, 0.5, 0),
-		Size = UDim2.fromOffset(24, 22),
-		BackgroundColor3 = Theme.Row,
-		BorderSizePixel = 0,
-		Text = "x",
-		Font = Enum.Font.GothamBold,
-		TextSize = 13,
-		TextColor3 = Theme.Text,
-		AutoButtonColor = true,
-	}, titleBar)
-	corner(closeBtn, 6)
-	local minBtn = new("TextButton", {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -38, 0.5, 0),
-		Size = UDim2.fromOffset(24, 22),
-		BackgroundColor3 = Theme.Row,
-		BorderSizePixel = 0,
-		Text = "-",
-		Font = Enum.Font.GothamBold,
-		TextSize = 15,
-		TextColor3 = Theme.Text,
-		AutoButtonColor = true,
-	}, titleBar)
-	corner(minBtn, 6)
-	makeDraggable(titleBar, frame)
-
-	local tabBar = new("Frame", {
-		Name = "TabBar",
-		Position = UDim2.new(0, 0, 0, 42),
-		Size = UDim2.new(1, 0, 0, 34),
-		BackgroundTransparency = 1,
-	}, frame)
-	local searchW = twoCols and 130 or 90
-	local search
-	search = new("TextBox", {
-		Name = "Search",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 10, 0.5, 0),
-		Size = UDim2.fromOffset(searchW, 24),
-		BackgroundColor3 = Theme.Panel,
-		BorderSizePixel = 0,
-		Text = "",
-		PlaceholderText = "Search...",
-		PlaceholderColor3 = Theme.SubText,
-		TextColor3 = Theme.Text,
-		Font = Enum.Font.Gotham,
-		TextSize = 12,
-		ClearTextOnFocus = false,
-		TextXAlignment = Enum.TextXAlignment.Left,
-	}, tabBar)
-	corner(search, 6)
-	stroke(search, Theme.Stroke, 1)
-	new("UIPadding", { PaddingLeft = UDim.new(0, 8) }, search)
-	local tabs = new("ScrollingFrame", {
-		Name = "Tabs",
-		Position = UDim2.new(0, searchW + 18, 0, 0),
-		Size = UDim2.new(1, -(searchW + 24), 1, 0),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 0,
-		CanvasSize = UDim2.new(0, 0, 0, 0),
-		AutomaticCanvasSize = Enum.AutomaticSize.X,
-		ScrollingDirection = Enum.ScrollingDirection.X,
-	}, tabBar)
-	new("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		VerticalAlignment = Enum.VerticalAlignment.Center,
-		Padding = UDim.new(0, 4),
-	}, tabs)
-	local divider = new("Frame", {
-		Position = UDim2.new(0, 10, 0, 76),
-		Size = UDim2.new(1, -20, 0, 1),
-		BackgroundColor3 = Theme.Stroke,
-		BorderSizePixel = 0,
-	}, frame)
-	local pagesHolder = new("Frame", {
-		Name = "Pages",
-		Position = UDim2.new(0, 0, 0, 78),
-		Size = UDim2.new(1, 0, 1, -78),
-		BackgroundTransparency = 1,
-	}, frame)
-
-	local overlay = new("TextButton", {
-		Name = "Overlay",
-		Size = UDim2.new(1, 0, 1, 0),
-		BackgroundTransparency = 1,
-		Text = "",
-		AutoButtonColor = false,
-		Visible = false,
-		ZIndex = 100,
-	}, frame)
-	local win = { Overlay = overlay, Pages = {}, Active = nil }
-	local function closePopup()
-		for _, c in ipairs(overlay:GetChildren()) do
-			if c.Name == "Popup" then
-				c:Destroy()
-			end
-		end
-		overlay.Visible = false
-	end
-	overlay.MouseButton1Click:Connect(closePopup)
-	local collapsed = false
-	minBtn.MouseButton1Click:Connect(function()
-		closePopup()
-		collapsed = not collapsed
-		tabBar.Visible = not collapsed
-		divider.Visible = not collapsed
-		pagesHolder.Visible = not collapsed
-		tween(frame, { Size = collapsed and UDim2.fromOffset(w, 42) or UDim2.fromOffset(w, h) }, 0.15)
-	end)
-	closeBtn.MouseButton1Click:Connect(function()
-		Lib.SetVisible(false)
-	end)
-
-	local fab = new("ImageButton", {
-		Name = "Fab",
-		Position = UDim2.new(0, 12, 0.5, 0),
-		Size = UDim2.fromOffset(40, 40),
-		BackgroundColor3 = Theme.Bg,
-		Image = "rbxassetid://71787453050316",
-		ScaleType = Enum.ScaleType.Crop,
-		AutoButtonColor = false,
-	}, Lib._aux)
-	corner(fab, 20)
-	stroke(fab, Color3.fromRGB(255, 255, 255), 2)
-	makeDraggable(fab, fab, function()
-		Lib.SetVisible(not gui.Enabled)
-	end)
-
-	bind(function()
-		search.PlaceholderText = Lib.Lang == "vi" and "Tìm kiếm..." or "Search..."
-	end)
-
-	local function applyFilter(page)
-		local q = string.lower(search.Text or "")
-		for _, sec in ipairs(page.sections) do
-			local shown = 0
-			local secMatch = q == "" or string.find(string.lower(sec.name), q, 1, true) ~= nil
-				or string.find(string.lower(tr(sec.name)), q, 1, true) ~= nil
-			for _, r in ipairs(sec.rows) do
-				local ok = secMatch or string.find(r.key, q, 1, true) ~= nil
-					or string.find(string.lower(tr(r.title or "")), q, 1, true) ~= nil
-				r.frame.Visible = ok
-				if ok then
-					shown = shown + 1
-				end
-			end
-			sec.card.Visible = q == "" or shown > 0
-		end
-	end
-
-	local function selectPage(page)
-		closePopup()
-		for _, p in ipairs(win.Pages) do
-			local on = p == page
-			p.frame.Visible = on
-			p.button.TextColor3 = on and Theme.Text or Theme.SubText
-			p.underline.Visible = on
-		end
-		win.Active = page
-		applyFilter(page)
-	end
-	track(search:GetPropertyChangedSignal("Text"):Connect(function()
-		if win.Active then
-			applyFilter(win.Active)
-		end
-	end))
-
-	local main = { __wrench = true }
-
-	function main.CreatePage(pa, pb)
-		local pcfg = val(pa, pb)
-		pcfg = type(pcfg) == "table" and pcfg or {}
-		local pageName = tostring(pcfg.Page_Name or pcfg.Page_Title or "Page")
-		local page = { sections = {}, name = pageName }
-
-		page.button = new("TextButton", {
-			Size = UDim2.new(0, 0, 0, 26),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			Text = pageName,
-			Font = Enum.Font.GothamMedium,
-			TextSize = 12,
-			TextColor3 = Theme.SubText,
-			AutoButtonColor = false,
-			LayoutOrder = #win.Pages + 1,
-		}, tabs)
-		bind(function()
-			page.button.Text = tr(pageName)
-		end)
-		new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }, page.button)
-		page.underline = new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, 0),
-			Size = UDim2.new(1, 0, 0, 2),
-			BackgroundColor3 = Theme.Accent,
-			BorderSizePixel = 0,
-			Visible = false,
-		}, page.button)
-		corner(page.underline, 1)
-
-		page.frame = new("ScrollingFrame", {
-			Name = pageName,
-			Size = UDim2.new(1, 0, 1, 0),
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			ScrollBarThickness = 4,
-			ScrollBarImageColor3 = Theme.Accent,
-			CanvasSize = UDim2.new(0, 0, 0, 0),
-			AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			Visible = false,
-		}, pagesHolder)
-		new("UIPadding", {
-			PaddingLeft = UDim.new(0, 10),
-			PaddingRight = UDim.new(0, 12),
-			PaddingTop = UDim.new(0, 8),
-			PaddingBottom = UDim.new(0, 10),
-		}, page.frame)
-		local colsHolder = new("Frame", {
-			BackgroundTransparency = 1,
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-		}, page.frame)
-		new("UIListLayout", {
-			FillDirection = Enum.FillDirection.Horizontal,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, 8),
-		}, colsHolder)
-		page.cols = {}
-		for i = 1, (twoCols and 2 or 1) do
-			local col = new("Frame", {
-				BackgroundTransparency = 1,
-				Size = twoCols and UDim2.new(0.5, -4, 0, 0) or UDim2.new(1, 0, 0, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				LayoutOrder = i,
-			}, colsHolder)
-			new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }, col)
-			page.cols[i] = col
-		end
-
-		win.Pages[#win.Pages + 1] = page
-		page.button.MouseButton1Click:Connect(function()
-			selectPage(page)
-		end)
-		if #win.Pages == 1 then
-			selectPage(page)
-		end
-
-		local pageObj = { __wrench = true }
-
-		function pageObj.CreateSection(sa, sb)
-			local name = tostring(val(sa, sb) or "Section")
-			local sec = { name = name, rows = {}, _n = 0 }
-			page.sections[#page.sections + 1] = sec
-
-			local colIdx = 1
-			if #page.cols > 1 then
-				local weight = { 0, 0 }
-				for _, other in ipairs(page.sections) do
-					if other ~= sec and other.colIdx then
-						weight[other.colIdx] = weight[other.colIdx] + 2 + #other.rows
-					end
-				end
-				colIdx = (weight[2] < weight[1]) and 2 or 1
-			end
-			sec.colIdx = colIdx
-
-			local card = new("Frame", {
-				Name = "Section",
-				BackgroundColor3 = Theme.Panel,
-				BorderSizePixel = 0,
-				Size = UDim2.new(1, 0, 0, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				LayoutOrder = #page.sections,
-			}, page.cols[colIdx])
-			corner(card, 8)
-			stroke(card, Theme.Stroke, 1)
-			new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, card)
-			sec.card = card
-
-			local header = new("TextButton", {
-				Size = UDim2.new(1, 0, 0, 28),
-				BackgroundTransparency = 1,
-				Text = "",
-				AutoButtonColor = false,
-				LayoutOrder = 0,
-			}, card)
-			new("UIListLayout", {
-				FillDirection = Enum.FillDirection.Horizontal,
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, 8),
-			}, header)
-			local barL = new("Frame", {
-				Size = UDim2.fromOffset(24, 4),
-				BackgroundColor3 = Theme.Accent,
-				BorderSizePixel = 0,
-				LayoutOrder = 1,
-			}, header)
-			corner(barL, 2)
-			local titleLbl = new("TextLabel", {
-				BackgroundTransparency = 1,
-				Size = UDim2.new(0, 0, 1, 0),
-				AutomaticSize = Enum.AutomaticSize.X,
-				Text = name,
-				Font = Enum.Font.GothamBold,
-				TextSize = 13,
-				TextColor3 = Theme.Text,
-				TextTruncate = Enum.TextTruncate.AtEnd,
-				LayoutOrder = 2,
-			}, header)
-			bind(function()
-				titleLbl.Text = tr(name)
-			end)
-			new("UISizeConstraint", { MaxSize = Vector2.new(math.max(60, colW - 80), math.huge) }, titleLbl)
-			local barR = new("Frame", {
-				Size = UDim2.fromOffset(24, 4),
-				BackgroundColor3 = Theme.Accent,
-				BorderSizePixel = 0,
-				LayoutOrder = 3,
-			}, header)
-			corner(barR, 2)
-
-			local body = new("Frame", {
-				Name = "Body",
-				BackgroundTransparency = 1,
-				Size = UDim2.new(1, 0, 0, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				LayoutOrder = 1,
-			}, card)
-			new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }, body)
-			new("UIPadding", {
-				PaddingLeft = UDim.new(0, 6),
-				PaddingRight = UDim.new(0, 6),
-				PaddingBottom = UDim.new(0, 6),
-			}, body)
-			header.MouseButton1Click:Connect(function()
-				body.Visible = not body.Visible
-				local t = body.Visible and 0 or 0.6
-				barL.BackgroundTransparency = t
-				barR.BackgroundTransparency = t
-			end)
-
-			local function newRow(class, title, height)
-				sec._n = sec._n + 1
-				local row = new(class, {
-					BackgroundColor3 = Theme.Row,
-					BorderSizePixel = 0,
-					Size = UDim2.new(1, 0, 0, height or 36),
-					LayoutOrder = sec._n,
-				}, body)
-				corner(row, 6)
-				sec.rows[#sec.rows + 1] = { frame = row, key = string.lower(title), title = title }
-				return row
-			end
-
-			local function addTitle(row, title, desc, rightW)
-				local lbl = new("TextLabel", {
-					BackgroundTransparency = 1,
-					Position = UDim2.new(0, 10, 0, 0),
-					Size = UDim2.new(1, -(rightW + 24), 0, 0),
-					AutomaticSize = Enum.AutomaticSize.Y,
-					RichText = true,
-					Text = "",
-					TextWrapped = true,
-					Font = Enum.Font.GothamMedium,
-					TextSize = 13,
-					TextColor3 = Theme.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}, row)
-				bind(function()
-					local text = esc(tr(title))
-					if desc ~= nil and tostring(desc) ~= "" then
-						text = text .. "\n<font size=\"11\" color=\"#9C94B0\">" .. esc(tr(tostring(desc))) .. "</font>"
-					end
-					lbl.Text = text
-				end)
-				new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }, lbl)
-				new("UISizeConstraint", { MinSize = Vector2.new(0, 34) }, lbl)
-				row.AutomaticSize = Enum.AutomaticSize.Y
-				return lbl
-			end
-
-			local function hover(row)
-				row.MouseEnter:Connect(function()
-					row.BackgroundColor3 = Theme.RowHover
-				end)
-				row.MouseLeave:Connect(function()
-					row.BackgroundColor3 = Theme.Row
-				end)
-			end
-
-			local function register(title, kind, value, obj)
-				local rec = { type = kind, value = value, Page_Name = pageName, Section_Name = name, FunctionCreate = obj }
-				Lib.Options[title] = rec
-				return rec
-			end
-
-			local secObj = { __wrench = true }
-
-			function secObj.CreateToggle(ta, tb, tc)
-				local tcfg, cb = norm(ta, tb, tc)
-				tcfg = type(tcfg) == "table" and tcfg or {}
-				local title = tostring(tcfg.Title or "Toggle")
-				local row = newRow("TextButton", title, 36)
-				row.Text = ""
-				row.AutoButtonColor = false
-				addTitle(row, title, tcfg.Desc, 40)
-				hover(row)
-				local pill = new("Frame", {
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -10, 0.5, 0),
-					Size = UDim2.fromOffset(36, 18),
-					BackgroundColor3 = Theme.Off,
-					BorderSizePixel = 0,
-				}, row)
-				corner(pill, 9)
-				local knob = new("Frame", {
-					AnchorPoint = Vector2.new(0, 0.5),
-					Position = UDim2.new(0, 3, 0.5, 0),
-					Size = UDim2.fromOffset(12, 12),
-					BackgroundColor3 = Color3.new(1, 1, 1),
-					BorderSizePixel = 0,
-				}, pill)
-				corner(knob, 6)
-
-				local state = tcfg.Default == true
-				local obj = { __wrench = true }
-				local rec = register(title, "toggle", state, obj)
-				local function paint(animate)
-					local pos = state and UDim2.new(1, -15, 0.5, 0) or UDim2.new(0, 3, 0.5, 0)
-					local col = state and Theme.Accent or Theme.Off
-					if animate then
-						tween(knob, { Position = pos }, 0.12)
-						tween(pill, { BackgroundColor3 = col }, 0.12)
-					else
-						knob.Position = pos
-						pill.BackgroundColor3 = col
-					end
-				end
-				
-				local function set(v, fire)
-					state = v and true or false
-					rec.value = state
-					paint(true)
-					if fire and cb then
-						task.spawn(cb, state)
-					end
-				end
-				row.MouseButton1Click:Connect(function()
-					set(not state, true)
-				end)
-				paint(false)
-				if state and cb then
-					queueDefault(cb, true)
-				end
-				obj.SetStage = function(x, y)
-					set(val(x, y), true)
-				end
-				obj.SetValue = obj.SetStage
-				obj.GetValue = function()
-					return state
-				end
-				return obj
-			end
-
-			function secObj.CreateButton(ba, bb, bc)
-				local bcfg, cb = norm(ba, bb, bc)
-				bcfg = type(bcfg) == "table" and bcfg or {}
-				local title = tostring(bcfg.Title or "Button")
-				local row = newRow("TextButton", title, 36)
-				row.Text = ""
-				row.AutoButtonColor = false
-				addTitle(row, title, bcfg.Desc, 24)
-				hover(row)
-				new("TextLabel", {
-					BackgroundTransparency = 1,
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -10, 0.5, 0),
-					Size = UDim2.fromOffset(16, 16),
-					Text = ">",
-					Font = Enum.Font.GothamBold,
-					TextSize = 14,
-					TextColor3 = Theme.Accent,
-				}, row)
-				local obj = { __wrench = true }
-				register(title, "button", title, obj)
-				obj.Click = function()
-					if cb then
-						task.spawn(cb)
-					end
-				end
-				row.MouseButton1Click:Connect(function()
-					tween(row, { BackgroundColor3 = Theme.Accent }, 0.06)
-					task.delay(0.1, function()
-						tween(row, { BackgroundColor3 = Theme.Row }, 0.15)
-					end)
-					obj.Click()
-				end)
-				return obj
-			end
-
-			function secObj.CreateLabel(la, lb)
-				local lcfg = val(la, lb)
-				lcfg = type(lcfg) == "table" and lcfg or {}
-				local title = tostring(lcfg.Title or "")
-				local row = newRow("Frame", title, 30)
-				local lbl = new("TextLabel", {
-					BackgroundTransparency = 1,
-					Position = UDim2.new(0, 10, 0, 0),
-					Size = UDim2.new(1, -20, 0, 0),
-					AutomaticSize = Enum.AutomaticSize.Y,
-					Text = tr(title),
-					TextWrapped = true,
-					Font = Enum.Font.Gotham,
-					TextSize = 12,
-					TextColor3 = Theme.SubText,
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}, row)
-				new("UIPadding", { PaddingTop = UDim.new(0, 7), PaddingBottom = UDim.new(0, 7) }, lbl)
-				new("UISizeConstraint", { MinSize = Vector2.new(0, 30) }, lbl)
-				row.AutomaticSize = Enum.AutomaticSize.Y
-				local obj = { __wrench = true }
-				local rec = register(title, "textlabel", title, obj)
-				obj.SetText = function(x, y)
-					local t = tostring(val(x, y))
-					lbl.Text = t
-					rec.value = t
-				end
-				obj.GetText = function()
-					return lbl.Text
-				end
-				return obj
-			end
-
-			function secObj.CreateSlider(sa2, sb2, sc2)
-				local scfg, cb = norm(sa2, sb2, sc2)
-				scfg = type(scfg) == "table" and scfg or {}
-				local title = tostring(scfg.Title or "Slider")
-				local min, max = tonumber(scfg.Min) or 0, tonumber(scfg.Max) or 100
-				if max <= min then
-					max = min + 1
-				end
-				
-				local step = (scfg.Precise and (max - min) <= 20) and 0.01 or 1
-				local function snap(v)
-					v = math.clamp(v, min, max)
-					v = math.floor(v / step + 0.5) * step
-					v = math.clamp(v, min, max)
-					return tonumber(string.format("%.2f", v))
-				end
-				local value = snap(tonumber(scfg.Default) or min)
-
-				local row = newRow("Frame", title, 54)
-				local sTitle = new("TextLabel", {
-					BackgroundTransparency = 1,
-					Position = UDim2.new(0, 10, 0, 4),
-					Size = UDim2.new(1, -92, 0, 24),
-					Text = tr(title),
-					Font = Enum.Font.GothamMedium,
-					TextSize = 13,
-					TextColor3 = Theme.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-				}, row)
-				bind(function()
-					sTitle.Text = tr(title)
-				end)
-				local box = new("TextBox", {
-					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.new(1, -10, 0, 6),
-					Size = UDim2.fromOffset(66, 20),
-					BackgroundColor3 = Theme.Bg,
-					BorderSizePixel = 0,
-					Font = Enum.Font.Gotham,
-					TextSize = 12,
-					TextColor3 = Theme.Text,
-					ClearTextOnFocus = false,
-					Text = tostring(value),
-				}, row)
-				corner(box, 5)
-				local hit = new("Frame", {
-					Position = UDim2.new(0, 10, 0, 32),
-					Size = UDim2.new(1, -20, 0, 16),
-					BackgroundTransparency = 1,
-				}, row)
-				local barBg = new("Frame", {
-					AnchorPoint = Vector2.new(0, 0.5),
-					Position = UDim2.new(0, 0, 0.5, 0),
-					Size = UDim2.new(1, 0, 0, 6),
-					BackgroundColor3 = Theme.Off,
-					BorderSizePixel = 0,
-				}, hit)
-				corner(barBg, 3)
-				local fill = new("Frame", {
-					Size = UDim2.new(0, 0, 1, 0),
-					BackgroundColor3 = Theme.Accent,
-					BorderSizePixel = 0,
-				}, barBg)
-				corner(fill, 3)
-
-				local obj = { __wrench = true }
-				local rec = register(title, "slider", value, obj)
-				local function paint()
-					fill.Size = UDim2.new((value - min) / (max - min), 0, 1, 0)
-					box.Text = tostring(value)
-					rec.value = value
-				end
-				local function fire()
-					if cb then
-						task.spawn(cb, value)
-					end
-				end
-				local function set(v, doFire)
-					value = snap(v)
-					paint()
-					if doFire then
-						fire()
-					end
-				end
-				local function fromInput(input)
-					local rel = (input.Position.X - barBg.AbsolutePosition.X) / math.max(barBg.AbsoluteSize.X, 1)
-					set(min + rel * (max - min), false)
-				end
-				hit.InputBegan:Connect(function(input)
-					if not isPress(input) then
-						return
-					end
-					page.frame.ScrollingEnabled = false
-					fromInput(input)
-					local mv, en
-					mv = UIS.InputChanged:Connect(function(i)
-						if isMove(i) then
-							fromInput(i)
-						end
-					end)
-					en = UIS.InputEnded:Connect(function(i)
-						if isPress(i) then
-							mv:Disconnect()
-							en:Disconnect()
-							page.frame.ScrollingEnabled = true
-							fire()
-						end
-					end)
-				end)
-				box.FocusLost:Connect(function()
-					local n = tonumber(box.Text)
-					if n then
-						set(n, true)
-					else
-						paint()
-					end
-				end)
-				paint()
-				if cb then
-					queueDefault(cb, value)
-				end
-				obj.SetValue = function(x, y)
-					local n = tonumber(val(x, y))
-					if n then
-						set(n, true)
-					end
-				end
-				obj.GetValue = function()
-					return value
-				end
-				return obj
-			end
-
-			function secObj.CreateBox(xa, xb, xc)
-				local xcfg, cb = norm(xa, xb, xc)
-				xcfg = type(xcfg) == "table" and xcfg or {}
-				local title = tostring(xcfg.Title or "Input")
-				local row = newRow("Frame", title, 36)
-				addTitle(row, title, xcfg.Desc, CW)
-				local initial = xcfg.Default ~= nil and tostring(xcfg.Default) or ""
-				local tb2 = new("TextBox", {
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -10, 0.5, 0),
-					Size = UDim2.fromOffset(CW, 24),
-					BackgroundColor3 = Theme.Bg,
-					BorderSizePixel = 0,
-					Text = initial,
-					PlaceholderText = tostring(xcfg.Placeholder or ""),
-					PlaceholderColor3 = Theme.SubText,
-					Font = Enum.Font.Gotham,
-					TextSize = 12,
-					TextColor3 = Theme.Text,
-					ClearTextOnFocus = false,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-				}, row)
-				corner(tb2, 5)
-				new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, tb2)
-				local obj = { __wrench = true }
-				local rec = register(title, "box", initial, obj)
-				local function commit()
-					local t = tb2.Text
-					local out = t
-					if xcfg.Number then
-						out = tonumber(t)
-						if out == nil then
-							tb2.Text = tostring(rec.value or "")
-							return
-						end
-					end
-					rec.value = t
-					if cb then
-						task.spawn(cb, out)
-					end
-				end
-				tb2.FocusLost:Connect(commit)
-				obj.SetValue = function(x, y)
-					tb2.Text = tostring(val(x, y) or "")
-					commit()
-				end
-				obj.GetValue = function()
-					return tb2.Text
-				end
-				return obj
-			end
-
-			function secObj.CreateBind(ka, kb, kc)
-				local kcfg, cb = norm(ka, kb, kc)
-				kcfg = type(kcfg) == "table" and kcfg or {}
-				local title = tostring(kcfg.Title or "Bind")
-				local key = kcfg.Key or Enum.KeyCode.Unknown
-				local row = newRow("Frame", title, 36)
-				addTitle(row, title, kcfg.Desc, 84)
-				local btn = new("TextButton", {
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -10, 0.5, 0),
-					Size = UDim2.fromOffset(84, 24),
-					BackgroundColor3 = Theme.Bg,
-					BorderSizePixel = 0,
-					Text = key.Name,
-					Font = Enum.Font.GothamMedium,
-					TextSize = 12,
-					TextColor3 = Theme.Accent,
-					AutoButtonColor = false,
-				}, row)
-				corner(btn, 5)
-				local listening = false
-				btn.MouseButton1Click:Connect(function()
-					listening = true
-					btn.Text = "press a key..."
-				end)
-				track(UIS.InputBegan:Connect(function(input)
-					if input.UserInputType ~= Enum.UserInputType.Keyboard then
-						return
-					end
-					if listening then
-						listening = false
-						if input.KeyCode ~= Enum.KeyCode.Escape then
-							key = input.KeyCode
-						end
-						btn.Text = key.Name
-						return
-					end
-					if UIS:GetFocusedTextBox() then
-						return
-					end
-					if input.KeyCode == key and cb then
-						task.spawn(cb)
-					end
-				end))
-				local obj = { __wrench = true }
-				register(title, "bind", key, obj)
-				return obj
-			end
-
-			function secObj.CreateDropdown(da, db, dc)
-				local dcfg, cb = norm(da, db, dc)
-				dcfg = type(dcfg) == "table" and dcfg or {}
-				local title = tostring(dcfg.Title or "Dropdown")
-				local multi = dcfg.Selected == true
-				local row = newRow("Frame", title, 36)
-				addTitle(row, title, dcfg.Desc, CW)
-				local btn = new("TextButton", {
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -10, 0.5, 0),
-					Size = UDim2.fromOffset(CW, 24),
-					BackgroundColor3 = Theme.Bg,
-					BorderSizePixel = 0,
-					Font = Enum.Font.Gotham,
-					TextSize = 12,
-					TextColor3 = Theme.Text,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-					AutoButtonColor = false,
-					Text = "",
-				}, row)
-				corner(btn, 5)
-				new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, btn)
-
-				local names, states = {}, {}
-				local value = nil
-				local obj = { __wrench = true }
-				local rec = register(title, "dropdown", nil, obj)
-
-				local function loadList(list, keep)
-					local newNames, newStates = {}, {}
-					if type(list) == "table" then
-						if #list > 0 then
-							for _, n in ipairs(list) do
-								n = tostring(n)
-								newNames[#newNames + 1] = n
-								newStates[n] = (keep ~= nil and keep[n] == true) or false
-							end
-						else
-							for n, s in pairs(list) do
-								n = tostring(n)
-								newNames[#newNames + 1] = n
-								local k = keep ~= nil and keep[n] or nil
-								if k ~= nil then
-									newStates[n] = k
-								else
-									newStates[n] = (s == true)
-								end
-							end
-							table.sort(newNames)
-						end
-					end
-					names, states = newNames, newStates
-				end
-
-				local function refreshLabel()
-					if multi then
-						local n = 0
-						for _, s in pairs(states) do
-							if s then
-								n = n + 1
-							end
-						end
-						btn.Text = n .. " selected"
-						rec.value = states
-					else
-						btn.Text = value ~= nil and tostring(value) or "None"
-						rec.value = value
-					end
-				end
-
-				loadList(dcfg.List, nil)
-				if multi then
-					if type(dcfg.Default) == "table" then
-						for n, v in pairs(dcfg.Default) do
-							if states[n] ~= nil and type(v) == "boolean" then
-								states[n] = v
-							end
-						end
-					end
-				else
-					value = dcfg.Default
-				end
-				refreshLabel()
-
-				local function openList()
-					closePopup()
-					overlay.Visible = true
-					local popup = new("Frame", {
-						Name = "Popup",
-						BackgroundColor3 = Theme.Panel,
-						BorderSizePixel = 0,
-					}, overlay)
-					corner(popup, 8)
-					stroke(popup, Theme.Accent, 1)
-
-					local hasSearch = dcfg.Search ~= false
-					local top = hasSearch and 36 or 6
-					local listH = math.min(#names * 28, 200)
-					local ph = top + listH + 6
-					local width = math.max(btn.AbsoluteSize.X, 190)
-					local ap = btn.AbsolutePosition - overlay.AbsolutePosition
-					local x = math.clamp(ap.X + btn.AbsoluteSize.X - width, 4, math.max(4, overlay.AbsoluteSize.X - width - 4))
-					local y = ap.Y + btn.AbsoluteSize.Y + 4
-					if y + ph > overlay.AbsoluteSize.Y - 4 then
-						y = math.max(4, ap.Y - ph - 4)
-					end
-					popup.Position = UDim2.fromOffset(x, y)
-					popup.Size = UDim2.fromOffset(width, ph)
-
-					local q = new("TextBox", {
-						Position = UDim2.new(0, 6, 0, 6),
-						Size = UDim2.new(1, -12, 0, 24),
-						BackgroundColor3 = Theme.Bg,
-						BorderSizePixel = 0,
-						Text = "",
-						PlaceholderText = "search...",
-						PlaceholderColor3 = Theme.SubText,
-						Font = Enum.Font.Gotham,
-						TextSize = 12,
-						TextColor3 = Theme.Text,
-						ClearTextOnFocus = false,
-						Visible = hasSearch,
-					}, popup)
-					corner(q, 5)
-					new("UIPadding", { PaddingLeft = UDim.new(0, 6) }, q)
-
-					local list = new("ScrollingFrame", {
-						Position = UDim2.new(0, 4, 0, top),
-						Size = UDim2.new(1, -8, 0, listH),
-						BackgroundTransparency = 1,
-						BorderSizePixel = 0,
-						ScrollBarThickness = 3,
-						ScrollBarImageColor3 = Theme.Accent,
-						CanvasSize = UDim2.new(0, 0, 0, 0),
-						AutomaticCanvasSize = Enum.AutomaticSize.Y,
-					}, popup)
-					new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, list)
-
-					local items = {}
-					local function paintItem(it)
-						local on
-						if multi then
-							on = states[it.name] == true
-						else
-							on = tostring(value) == it.name
-						end
-						it.btn.TextColor3 = on and Theme.Accent or Theme.Text
-						it.mark.Text = on and "x" or ""
-					end
-					for i, n in ipairs(names) do
-						local ib = new("TextButton", {
-							Size = UDim2.new(1, 0, 0, 28),
-							BackgroundTransparency = 1,
-							Text = n,
-							Font = Enum.Font.Gotham,
-							TextSize = 12,
-							TextColor3 = Theme.Text,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							AutoButtonColor = false,
-							LayoutOrder = i,
-						}, list)
-						new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 24) }, ib)
-						local mark = new("TextLabel", {
-							BackgroundTransparency = 1,
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.new(1, 18, 0.5, 0),
-							Size = UDim2.fromOffset(14, 14),
-							Text = "",
-							Font = Enum.Font.GothamBold,
-							TextSize = 12,
-							TextColor3 = Theme.Accent,
-						}, ib)
-						local it = { name = n, btn = ib, mark = mark }
-						items[#items + 1] = it
-						paintItem(it)
-						ib.MouseEnter:Connect(function()
-							ib.BackgroundTransparency = 0.85
-							ib.BackgroundColor3 = Theme.Accent
-						end)
-						ib.MouseLeave:Connect(function()
-							ib.BackgroundTransparency = 1
-						end)
-						ib.MouseButton1Click:Connect(function()
-							if multi then
-								states[n] = not states[n]
-								paintItem(it)
-								refreshLabel()
-								if cb then
-									task.spawn(cb, n, states[n])
-								end
-							else
-								value = n
-								refreshLabel()
-								closePopup()
-								if cb then
-									task.spawn(cb, n)
-								end
-							end
-						end)
-					end
-					q:GetPropertyChangedSignal("Text"):Connect(function()
-						local s = string.lower(q.Text)
-						for _, it in ipairs(items) do
-							it.btn.Visible = s == "" or string.find(string.lower(it.name), s, 1, true) ~= nil
-						end
-					end)
-				end
-				btn.MouseButton1Click:Connect(openList)
-
-				obj.GetNewList = function(x, y)
-					local list = val(x, y)
-					closePopup()
-					loadList(list, multi and states or nil)
-					refreshLabel()
-				end
-				obj.SetValue = function(x, y)
-					local v = val(x, y)
-					if multi then
-						if type(v) == "table" then
-							for n, s in pairs(v) do
-								if states[n] ~= nil and type(s) == "boolean" then
-									states[n] = s
-									if cb then
-										task.spawn(cb, n, s)
-									end
-								end
-							end
-							refreshLabel()
-						end
-					else
-						value = v
-						refreshLabel()
-						if cb and v ~= nil then
-							task.spawn(cb, v)
-						end
-					end
-				end
-				obj.GetValue = function()
-					return multi and states or value
-				end
-				return obj
-			end
-
-			return secObj
-		end
-
-		return pageObj
-	end
-
-	main.SetVisible = function(x, y)
-		Lib.SetVisible(val(x, y))
-	end
-	return main
-end
-
-return Lib
-end)()
+local A = loadstring(game:HttpGet("https://pastefy.app/8vzyty8b/raw"))()
 pcall(A.SetLanguage, Settings["Language"] or "vi")
-Main = guardUI(A.CreateMain({ Title = "K.Xezrox Hub", Desc = " - K.Xezrox Hub" }), "Main")
+Main = guardUI(A.CreateMain({ Title = "Kryzex Hub | Blox Fruits", Desc = "Kryzex Hub | Blox Fruits" }), "Main")
 PageShop = Main.CreatePage({ Page_Name = "Shop", Page_Title = "Shop" })
 getgenv().Options = A.Options
 SectionShopMisc = PageShop.CreateSection("Misc Shop")
@@ -2742,7 +851,7 @@ do
 	local lp = Players.LocalPlayer
 	local env = getgenv()
 
-	local UI_KEY = "Show win Status UI"
+	local UI_KEY = "Show Kryzex Status UI"
 	local BLUE = Color3.fromRGB(70, 140, 255)
 	local BG = Color3.fromRGB(10, 14, 26)
 
@@ -2755,12 +864,12 @@ do
 		"Auto Elite Hunter", "Auto Factory", "Auto Pirate Raid", "Teleport To Fruit",
 		"Auto Quest Dojo Trainer",
 	}
-	
+
 	local GATED_OTHER = {
 		"Auto Collect Egg Easter", "Auto Fishing", "Auto Accept Quest Fishing",
 		"Auto Attack All Mob and Boss", "Auto Chest", "Kill Mob",
 	}
-	
+
 	local INDEPENDENT = {
 		"Auto Quest Dragon Hunter", "Auto Collect Berry", "Auto Chest Hop",
 		"Auto Buy Chip and Attack Law", "Auto UP Observation V2", "Farm Observation",
@@ -3016,11 +1125,11 @@ do
 		if lastMob and now - lastMobT < 1.5 then
 			return "Fighting " .. lastMob .. suffix
 		end
-		
+
 		if lastBoatCF and now - lastBoatT < 1.5 then
 			return "Sailing boat to " .. placeName(lastBoatCF) .. suffix
 		end
-		
+
 		if lastMoveCF and now - lastMoveT < 1.0 then
 			local find = (lastFind and now - lastFindT < 2) and (" (find " .. lastFind .. ")") or ""
 			return "Traveling to " .. placeName(lastMoveCF) .. find .. suffix
@@ -3070,8 +1179,8 @@ do
 	gui.Enabled = Settings[UI_KEY] ~= false
 	gui.Parent = parent
 
-	local ACCENT = Color3.fromRGB(255, 255, 255)
-	local VIOLET = Color3.fromRGB(255, 255, 255)
+	local ACCENT = Color3.fromRGB(255, 143, 190)
+	local VIOLET = Color3.fromRGB(150, 120, 255)
 	local PILL_BG = Color3.fromRGB(22, 19, 32)
 	local IDLE = Color3.fromRGB(110, 104, 130)
 
@@ -3163,7 +1272,7 @@ do
 		return l
 	end
 
-	makeLabel("win  STATUS", ACCENT, 11, Enum.Font.GothamBold, 1)
+	makeLabel("KRYZEX STATUS", ACCENT, 11, Enum.Font.GothamBold, 1)
 	local statusLabel = makeLabel("...", Color3.fromRGB(245, 241, 250), 15, Enum.Font.GothamMedium, 2)
 
 	local lastStatus
@@ -3187,9 +1296,9 @@ do
 		end
 	end)
 
-	local SectionStatusUI = PageStatusAndServer.CreateSection("win Status UI")
+	local SectionStatusUI = PageStatusAndServer.CreateSection("Kryzex Status UI")
 	SectionStatusUI.CreateToggle({
-		Title = "Show win Status UI",
+		Title = "Show Kryzex Status UI",
 		Desc = "Show what the script is doing at the top of the screen",
 		Default = Settings[UI_KEY] ~= false,
 	}, function(v)
@@ -4088,7 +2197,7 @@ end)
 StatusPlaceId = SectionServer.CreateLabel({ Title = "PlaceId: " .. game.PlaceId })
 local G = ""
 SectionServer.CreateBox(
-	{ Title = "Input JobId Normal And JobId win", Placeholder = "Type here", Number = false, Default = nil },
+	{ Title = "Input JobId Normal And JobId Kryzex", Placeholder = "Type here", Number = false, Default = nil },
 	function(f)
 		G = f
 	end
@@ -4158,17 +2267,17 @@ SectionServer.CreateButton({ Title = "Copy JobId" }, function()
 end)
 local G, K = {}, {}
 if not pcall(function()
-	readfile("W/Jobid.json")
+	readfile("Kryzex Hub/Jobid.json")
 end) then
-	writefile("W/Jobid.json", game:GetService("HttpService"):JSONEncode(G))
+	writefile("Kryzex Hub/Jobid.json", game:GetService("HttpService"):JSONEncode(G))
 end
 if not pcall(function()
-	readfile("W/NotSameServers.json")
+	readfile("Kryzex Hub/NotSameServers.json")
 end) then
-	writefile("W/NotSameServers.json", game:GetService("HttpService"):JSONEncode(G))
+	writefile("Kryzex Hub/NotSameServers.json", game:GetService("HttpService"):JSONEncode(G))
 end
 function CheckJobIdServer()
-	local R, m, E, l = {}, next, game:GetService("HttpService"):JSONDecode(readfile("W/Jobid.json"))
+	local R, m, E, l = {}, next, game:GetService("HttpService"):JSONDecode(readfile("Kryzex Hub/Jobid.json"))
 	for Q, S in m, E, l do
 		table.insert(R, Q)
 	end
@@ -4180,7 +2289,7 @@ function HopServer(R)
 			for l, Q in pairs((game:GetService("ReplicatedStorage").__ServerBrowser:InvokeServer(E))) do
 				if l ~= game.JobId and not table.find(CheckJobIdServer(), l) then
 					game:GetService("ReplicatedStorage").__ServerBrowser:InvokeServer("teleport", l)
-					writefile("W/Jobid.json", game:GetService("HttpService"):JSONEncode(K))
+					writefile("Kryzex Hub/Jobid.json", game:GetService("HttpService"):JSONEncode(K))
 					getgenv().limit_type("clearAll")
 				end
 			end
@@ -4202,16 +2311,16 @@ SectionServer.CreateButton({ Title = "Hop Server" }, function()
 end)
 function HopLessAll()
 	require(game:GetService("ReplicatedStorage").Notification)
-		.new("<Color=Red>Banana Hub : Hop Server<Color=/>")
+		.new("<Color=Red>Kryzex Hub : Hop Server<Color=/>")
 		:Display()
 	local K, R, m, E = game.PlaceId, {}, "", os.date("!*t").hour
 	if
 		not pcall(function()
-			R = game:GetService("HttpService"):JSONDecode(readfile("W/NotSameServers.json"))
+			R = game:GetService("HttpService"):JSONDecode(readfile("Kryzex Hub/NotSameServers.json"))
 		end)
 	then
 		table.insert(R, E)
-		writefile("W/NotSameServers.json", game:GetService("HttpService"):JSONEncode(R))
+		writefile("Kryzex Hub/NotSameServers.json", game:GetService("HttpService"):JSONEncode(R))
 	end
 	function HopServerLess()
 		local l, Q =
@@ -4242,7 +2351,7 @@ function HopLessAll()
 						m = if Q == tostring(l) then false else m
 					elseif tonumber(E) ~= tonumber(l) then
 						pcall(function()
-							delfile("W/NotSameServers.json")
+							delfile("Kryzex Hub/NotSameServers.json")
 							R = {}
 							table.insert(R, E)
 						end)
@@ -4253,7 +2362,7 @@ function HopLessAll()
 					table.insert(R, Q)
 					wait()
 					pcall(function()
-						writefile("W/NotSameServers.json", game:GetService("HttpService"):JSONEncode(R))
+						writefile("Kryzex Hub/NotSameServers.json", game:GetService("HttpService"):JSONEncode(R))
 						wait()
 						game:GetService("ReplicatedStorage").__ServerBrowser:InvokeServer("teleport", Q)
 						getgenv().limit_type("clearAll")
@@ -6194,10 +4303,10 @@ do
 		end
 		getgenv().noclip = true
 		if pz == "Under" then
-			
+
 			return gate(H, CFG.XOAY_WAIT_POS, CFG.XOAY_ENTRANCE_POS, 0.6)
 		elseif pz == "Sky3" then
-			
+
 			return gate(H, CFG.SKY_START_POS, CFG.SKY_ENTRANCE_POS, 0.7, function()
 				local hrp = getHRP()
 				if hrp and hrp.Position.Y < CFG.SKY3_Y then
@@ -6205,10 +4314,10 @@ do
 				end
 			end)
 		elseif tz == "Sky3" then
-			
+
 			return climbSky3(H)
 		elseif tz == "Under" then
-			
+
 			return gate(H, CFG.UNDER_WAIT_POS, CFG.UNDER_ENTRANCE_POS, 0.6)
 		end
 		return false
@@ -6313,7 +4422,7 @@ do
 		["Castle>Mansion"] = { to = "Mansion", fly = V3(-5060.41162109375, 330, -3193.224853515625), ent = V3(-12465, 374, -7554), need = "indra" },
 		["Tiki>Castle"] = { to = "Castle", fly = V3(-16800, 59, 291), jump = "Castle", need = "tiki" },
 		["Castle>Tiki"] = { to = "Tiki", fly = V3(-5098, 316, -3179), jump = "Tiki", need = "tiki" },
-		
+
 		["Tiki>Submerged"] = { to = "Submerged", fly = V3(-16269.4082, 23.9799957, 1371.66235), sub = true, need = "tiki" },
 	}
 	local LIFT = 100
@@ -6608,7 +4717,7 @@ do
 		local hops
 		local island = getgenv().SubmarineDest(targetPos)
 		if island then
-			
+
 			if nearestNode(pos, false) == island then
 				why("player và đích cùng gần " .. island)
 				return false
@@ -6636,7 +4745,7 @@ do
 			hops = route(ph, dh)
 			dbg("route", ph, "->", dh, table.concat(hops, " | "))
 		end
-		
+
 		for _, key in ipairs(hops) do
 			local need = HOP[key].need
 			if need == "indra" and not getgenv().IsUnlocked("DefeatedIndraTrueForm") then
@@ -6746,7 +4855,7 @@ do
 		end
 		running = true
 		pcall(function()
-			
+
 			local t0, arrived = tick(), false
 			while tick() - t0 < 120 do
 				local hrp = getHRP()
@@ -6765,7 +4874,7 @@ do
 				dbg("không bay tới được npc")
 				return
 			end
-			
+
 			BorrowTempleOfTime()
 			hold(0.6)
 			local inside = false
@@ -6787,7 +4896,7 @@ do
 				dbg("RaceV4Progress Teleport không đưa được vào đền")
 				return
 			end
-			
+
 			local hrp = getHRP()
 			if hrp then
 				hrp.CFrame = hrp.CFrame + Vector3.new(0, 30, 0)
@@ -7180,7 +5289,7 @@ spawn(function()
 				end
 			end
 			if Settings["Auto rejoin Disconnect"] then
-				
+
 				local pg = game:GetService("CoreGui"):FindFirstChild("RobloxPromptGui")
 				local ov = pg and pg:FindFirstChild("promptOverlay")
 				local ep = ov and ov:FindFirstChild("ErrorPrompt")
@@ -7791,7 +5900,7 @@ function BringMob(Q)
 		o = I
 	end
 	if Settings["Bring All Mobs"] ~= false then
-		
+
 		_, o = math.max(_, 700), math.max(o, 40)
 	end
 	for I, I in pairs(workspace.Enemies:GetChildren()) do
@@ -8278,7 +6387,7 @@ MasteryFarmSection.CreateToggle(
 	function(V)
 		SaveSettings("Farm Mastery", V)
 		if V and not Settings["Start Farm"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
 		end
 	end
 )
@@ -8300,7 +6409,7 @@ FarmingMaterialSection.CreateToggle(
 	function(V)
 		SaveSettings("Farm Material", V)
 		if V and not Settings["Start Farm"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
 		end
 	end
 )
@@ -8933,6 +7042,15 @@ function SpecialHop(C)
 		end
 	end
 end
+local function KryzexFarmCFrame(targetPart)
+	if not targetPart or not targetPart:IsA("BasePart") then
+		return nil
+	end
+	local character = t.Character
+	local tool = character and character:FindFirstChildOfClass("Tool")
+	local offset = tool and tool.ToolTip == "Blox Fruit" and 12 or 14
+	return targetPart.CFrame * CFrame.new(0, offset, 0) * CFrame.Angles(0, math.rad(180), 0)
+end
 function FarmMethod()
 	local f, V, H = Settings["Select Method Farm"]
 	local C, J = 9999, 2
@@ -9111,11 +7229,11 @@ function FarmMethod()
 					game:GetService("Players").LocalPlayer.PlayerGui.TransformationHUD.ImageLabel.Visible
 					and (Settings["Auto Finish Train Quest"] or Settings["Auto Finish Train Draco Quest"])
 				then
-					toTarget(V.HumanoidRootPart.CFrame * CFrame.new(7, 20, 0))
+					toTarget(KryzexFarmCFrame(V.HumanoidRootPart))
 				elseif Settings["Select Weapon"] == "Blox Fruit" then
-					toTarget(V.HumanoidRootPart.CFrame * CFrame.new(-7, getgenv().YPosFruit, 0))
+					toTarget(KryzexFarmCFrame(V.HumanoidRootPart))
 				else
-					toTarget(V.HumanoidRootPart.CFrame * CFrame.new(7, 20, 0))
+					toTarget(KryzexFarmCFrame(V.HumanoidRootPart))
 				end
 			until not IsMobAlive(V) or not Settings["Start Farm"] or not StackFarm
 			if getgenv().QuestTrainer and getgenv().QuestTrainer.CountKillMob then
@@ -9304,7 +7422,7 @@ BossSoulReaperSection.CreateToggle(
 	{ Title = "Summon Soul Reaper", Desc = nil, Default = Settings["Summon Soul Reaper"] or false },
 	function(f)
 		if f and not Settings["Attack Soul Reaper"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Attack Soul Reaper Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Attack Soul Reaper Plz", ShowTime = 5 })
 		end
 		SaveSettings("Summon Soul Reaper", f)
 	end
@@ -9320,7 +7438,7 @@ BossDoughKingSection.CreateToggle(
 	{ Title = "Summon Dough King", Desc = nil, Default = Settings["Summon Dough King"] or false },
 	function(f)
 		if f and not Settings["Attack Dough King"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
 		end
 		if f then
 			spawn(function()
@@ -9338,7 +7456,7 @@ BossDoughKingSection.CreateToggle(
 	{ Title = "Hop Find Dough King", Desc = nil, Default = Settings["Hop Find Dough King"] or false },
 	function(f)
 		if f and not Settings["Attack Dough King"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Find Dough King", f)
 	end
@@ -9354,7 +7472,7 @@ BossDarkbeardSection.CreateToggle(
 	{ Title = "Summon Darkbeard", Desc = nil, Default = Settings["Summon Darkbeard"] or false },
 	function(f)
 		if f and not Settings["Attack Darkbeard"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
 		end
 		SaveSettings("Summon Darkbeard", f)
 	end
@@ -9363,7 +7481,7 @@ BossDarkbeardSection.CreateToggle(
 	{ Title = "Hop Find Darkbeard", Desc = nil, Default = Settings["Hop Find Darkbeard"] or false },
 	function(f)
 		if f and not Settings["Attack Darkbeard"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Find Darkbeard", f)
 	end
@@ -10199,7 +8317,7 @@ task.spawn(function()
 										return
 									else
 										A.CreateNoti({
-											Title = "win",
+											Title = "Kryzex Hub",
 											Desc = "Waiting Elite Hunter",
 											ShowTime = 5,
 										})
@@ -11051,7 +9169,7 @@ function AutoQuestDojo()
 				getgenv().QuestTrainer = { BeltName = "Red", CountKillMob = 0 }
 			else
 				A.CreateNoti({
-					Title = "win",
+					Title = "Kryzex Hub",
 					Desc = "That's enough training for today... Come back tomorrow and we can continue.\10 or dont support Belt Currently",
 					ShowTime = 5,
 				})
@@ -11309,7 +9427,7 @@ game:GetService("Players").LocalPlayer.PlayerGui.Notifications.ChildAdded:Connec
 			wait()
 		until y:FindFirstChild("TranslateMe")
 		local label = y.TranslateMe
-		
+
 		local function CheckQuestDone()
 			local text = tostring(label.Text):gsub("<[^>]+>", ""):gsub("{[^}]*}", "")
 			if string.find(text, "Head back to the Dojo", 1, true) then
@@ -11395,7 +9513,7 @@ function DetectEmberTemplate()
 end
 function AutoDragonHunter()
 	local y = DetectNpc("Dragon Hunter")
-	
+
 	local ember = DetectEmberTemplate()
 	if ember then
 		Instance.new("IntValue", ember).Name = "Ignored"
@@ -11493,7 +9611,7 @@ function AutoDragonHunter()
 			if Y then
 				Instance.new("IntValue", Y).Name = "Ignored"
 				local H = tick()
-				
+
 				local hasGuitar = CheckItemInventory("Skull Guitar")
 				local timeout = hasGuitar and 30 or 15
 				repeat
@@ -11507,7 +9625,7 @@ function AutoDragonHunter()
 								:InvokeServer(unpack({ [1] = "LoadItem", [2] = "Skull Guitar" }))
 						else
 							equiptool(NameWeapon("Gun"))
-							
+
 							local hrp = t.Character and t.Character:FindFirstChild("HumanoidRootPart")
 							if hrp then
 								getgenv().ClickWorldPos(hrp.Position)
@@ -11633,7 +9751,7 @@ BerrySection.CreateToggle(
 								end
 							end
 						else
-							A.CreateNoti({ Title = "win", Desc = "Waiting Berry spawn", ShowTime = 5 })
+							A.CreateNoti({ Title = "Kryzex Hub", Desc = "Waiting Berry spawn", ShowTime = 5 })
 							if Settings["Hop Find Berry"] then
 								HopServer()
 							end
@@ -11913,7 +10031,7 @@ function ObservationV2()
 					equiptool(NameWeapon(Settings["Select Weapon"]))
 				until not IsMobAlive(y) or not Settings["Auto UP Observation V2"]
 			else
-				A.CreateNoti({ Title = "win", Desc = "Waiting Boss Captain Elephant", ShowTime = 5 })
+				A.CreateNoti({ Title = "Kryzex Hub", Desc = "Waiting Boss Captain Elephant", ShowTime = 5 })
 				wait(5)
 			end
 		elseif t:DistanceFromCharacter(Vector3.new(-12441.5908203125, 331.4884948730469, -7676.197265625)) < 10 then
@@ -11948,7 +10066,7 @@ function ObservationV2()
 								0
 							)
 						else
-							A.CreateNoti({ Title = "win", Desc = "Wating Fruit", ShowTime = 5 })
+							A.CreateNoti({ Title = "Kryzex Hub", Desc = "Wating Fruit", ShowTime = 5 })
 							wait(3)
 						end
 					end
@@ -12022,7 +10140,7 @@ FarmObservationSection.CreateToggle(
 	},
 	function(y)
 		if y and not Settings["Farm Observation"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Farm Observation plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Farm Observation plz", ShowTime = 5 })
 		end
 		SaveSettings("Farm Observation [ Hop Server ]", y)
 	end
@@ -12254,7 +10372,7 @@ AutoKillBossSection.CreateToggle(
 	{ Title = "Kill All Boss", Desc = nil, Default = Settings["Kill All Boss"] or false },
 	function(y)
 		if y and not Settings["Kill Boss"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Kill Boss plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Kill Boss plz", ShowTime = 5 })
 		end
 		SaveSettings("Kill All Boss", y)
 	end
@@ -12582,7 +10700,7 @@ RaidsSection.CreateToggle(
 	{ Title = "Hop Sever Raid", Desc = nil, Default = Settings["Hop Sever Raid"] or false },
 	function(b)
 		if b and not Settings["Auto Raid"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Auto Raid Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Auto Raid Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Sever Raid", b)
 	end
@@ -12779,7 +10897,7 @@ local function E()
 	return "DLCBoxData", nil
 end
 local function b()
-	
+
 	local ok, res = pcall(function()
 		return game:GetService("ReplicatedStorage").Modules.Net["RF/GachaNetworkRF"]:InvokeServer({
 			Context = "Purchase",
@@ -13719,7 +11837,7 @@ local function y()
 end
 NumberSpinBoat = NumberSpinBoat or 1
 if not CFrameSpinBoat then
-	
+
 	CFrameSpinBoat = {}
 	for i = 0, 5 do
 		CFrameSpinBoat[i + 1] = CFrame.Angles(0, math.rad(60 * i), 0)
@@ -13913,7 +12031,7 @@ function WarnOnce(b, l)
 	end
 	getgenv().__BFWarned[b] = tick()
 	pcall(function()
-		A.CreateNoti({ Title = "win", Desc = l, ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = l, ShowTime = 5 })
 	end)
 end
 function DetectSeaEvents(b)
@@ -14356,7 +12474,7 @@ ToggleFindMirage = FarmingSeaEventSection.CreateToggle(
 							getgenv().TweenBoat:Pause()
 							getgenv().TweenBoat:Cancel()
 						end
-						A.CreateNoti({ Title = "win", Desc = "Mirage Island Spawned", ShowTime = 5 })
+						A.CreateNoti({ Title = "Kryzex Hub", Desc = "Mirage Island Spawned", ShowTime = 5 })
 						ToggleFindMirage:SetStage(false)
 						wait(5)
 					end
@@ -14388,7 +12506,7 @@ KitsuneEventSection.CreateToggle(
 	function(y)
 		if y then
 			A.CreateNoti({
-				Title = "win",
+				Title = "Kryzex Hub",
 				Desc = "Turn On after Status Full Moon|( Will Full Moon In >= 0 Minutes )",
 				ShowTime = 5,
 			})
@@ -14839,7 +12957,7 @@ function AutoFindLeviathan()
 			getgenv().TweenBoatBack:Pause()
 			getgenv().TweenBoatBack:Cancel()
 		end
-		A.CreateNoti({ Title = "win", Desc = "Frozen Dimension Spawned", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Frozen Dimension Spawned", ShowTime = 5 })
 		if getgenv().RespawnLeviathan and Settings["Webhook Find Leviathan"] then
 			getgenv().RespawnLeviathan = false
 			WebhookFindLeviathan()
@@ -15093,7 +13211,7 @@ LeviathanEventSection.CreateToggle(
 	},
 	function(s)
 		if s and not Settings["Auto Attack Leviathan"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Auto Attack Leviathan, plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Auto Attack Leviathan, plz", ShowTime = 5 })
 		end
 		SaveSettings("Attack Multi Segments Leviathan", s)
 	end
@@ -15438,7 +13556,7 @@ function ShootHeartLeviathan()
 				toTarget(b.Harpoon.Seat.CFrame)
 			end
 		else
-			A.CreateNoti({ Title = "win", Desc = "Successfully Fire Shoot Heart Leviathan", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Successfully Fire Shoot Heart Leviathan", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -16010,11 +14128,11 @@ end
 local b = { "V2InProgress", "V3InProgress", "V2TurnInReady", "V3TurnInReady" }
 function AutoUpgradeRaceDraco()
 	if game.Players.LocalPlayer.Data.Race.Value ~= "Draco" then
-		A.CreateNoti({ Title = "win", Desc = "Change Race Draco plz", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Change Race Draco plz", ShowTime = 5 })
 		wait(5)
 		return
 	elseif DetectItemPlr("Primordial Reign") then
-		A.CreateNoti({ Title = "win", Desc = "Done V3 Draco", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Done V3 Draco", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -16274,7 +14392,7 @@ ToggleAutoTrialDraco = RaceDracoSection.CreateToggle(
 							end
 						else
 							if getgenv().DoneTrialDraco then
-								A.CreateNoti({ Title = "win", Desc = "Done Trial", ShowTime = 5 })
+								A.CreateNoti({ Title = "Kryzex Hub", Desc = "Done Trial", ShowTime = 5 })
 								getgenv().DoneTrialDraco = false
 								ToggleAutoTrialDraco:SetStage(false)
 								return
@@ -16291,7 +14409,7 @@ ToggleAutoTrialDraco = RaceDracoSection.CreateToggle(
 								end
 							else
 								A.CreateNoti({
-									Title = "win",
+									Title = "Kryzex Hub",
 									Desc = "Not have Prehistoric Island",
 									ShowTime = 5,
 								})
@@ -17263,7 +15381,7 @@ end
 function UpgradeRaceV2AndV3()
 	local m = CheckRace()
 	if m == " V3" then
-		A.CreateNoti({ Title = "win", Desc = "Done V3", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Done V3", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -17273,7 +15391,7 @@ function UpgradeRaceV2AndV3()
 	end
 	if m == " V1" then
 		if t.Data.Beli.Value < 500000 then
-			A.CreateNoti({ Title = "win", Desc = "Beli >= 500k", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Beli >= 500k", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -17355,7 +15473,7 @@ function UpgradeRaceV2AndV3()
 			game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Wenlocktoad", "3")
 			return
 		elseif l == -1 then
-			A.CreateNoti({ Title = "win", Desc = "Beli >= 2m", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Beli >= 2m", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -17383,7 +15501,7 @@ function UpgradeRaceV2AndV3()
 					end
 				end
 			else
-				A.CreateNoti({ Title = "win", Desc = "Waiting Boss Spawn", ShowTime = 5 })
+				A.CreateNoti({ Title = "Kryzex Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 })
 				wait(5)
 			end
 		elseif l == "Mink V2" then
@@ -17524,7 +15642,7 @@ ToggleAutoGetFullyCyborg = RaceNormalSection.CreateToggle(
 	function(l)
 		SaveSettings("Auto Get Fully Cyborg", l)
 		if l and not Settings["Auto Get Cyborg"] then
-			A.CreateNoti({ Title = "win", Desc = "Turn On Auto Get Cyborg plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Turn On Auto Get Cyborg plz", ShowTime = 5 })
 		end
 	end
 )
@@ -17540,7 +15658,7 @@ RaceNormalSection.CreateToggle(
 )
 function GetCyborg()
 	if game.ReplicatedStorage.Remotes.CommF_:InvokeServer("CyborgTrainer", "Check") == 2 then
-		A.CreateNoti({ Title = "win", Desc = "Plz Turn Off", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Plz Turn Off", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -17696,7 +15814,7 @@ function GetRaceGhoul()
 		or game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Ectoplasm", "BuyCheck", 4, true) == 2
 		or game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Ectoplasm", "Change", 4, true) == 1
 	then
-		A.CreateNoti({ Title = "win", Desc = "Plz Turn Off", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Plz Turn Off", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -17806,7 +15924,7 @@ function GetRaceGhoul()
 			if Settings["Hop Server Get Ghoul"] then
 				SpecialHop("Cursed Captain")
 			end
-			A.CreateNoti({ Title = "win", Desc = "Wating Boss Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Wating Boss Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -17973,7 +16091,7 @@ function CollectBlueGear()
 end
 function PullLeverV4()
 	if not CheckItemInventory("Valkyrie Helm") or not CheckItemInventory("Mirror Fractal") then
-		A.CreateNoti({ Title = "win", Desc = "Not Valkyrie Helm or not Mirror Fractal", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Not Valkyrie Helm or not Mirror Fractal", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -18041,7 +16159,7 @@ function PullLeverV4()
 				fireproximityprompt(l.Lever.Prompt.ProximityPrompt, 1)
 			end
 		else
-			A.CreateNoti({ Title = "win", Desc = "Done Pull Lever", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Done Pull Lever", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -18862,7 +16980,7 @@ function DetectQuestRainBowHaki(R)
 end
 function GetRainBowHaki()
 	if game.ReplicatedStorage.Remotes.CommF_:InvokeServer("HornedMan") == 1 then
-		A.CreateNoti({ Title = "win", Desc = "Done Get Rainbow Haki", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Done Get Rainbow Haki", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -18891,7 +17009,7 @@ function GetRainBowHaki()
 				UsedualFlock()
 			until not IsMobAlive(g) or not Settings["Auto Get Rainbow Haki"]
 		else
-			A.CreateNoti({ Title = "win", Desc = "Waiting Boss Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -18961,7 +17079,7 @@ function GuitarPuzzleProgress()
 			CommF:InvokeServer("gravestoneEvent", 2, true)
 			task.wait(1)
 		else
-			A.CreateNoti({ Title = "win", Desc = "Hop Full Moon", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Hop Full Moon", ShowTime = 5 })
 			SpecialHop("FullMoon")
 		end
 	else
@@ -19077,12 +17195,12 @@ function AutoSoulGuitar()
 		game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("soulGuitarBuy", true)
 		== "[You already own this item.]"
 	then
-		A.CreateNoti({ Title = "win", Desc = "[You already own this item.]", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "[You already own this item.]", ShowTime = 5 })
 		task.wait(5)
 		return
 	end
 	if t.Data.Fragments.Value < 5000 then
-		A.CreateNoti({ Title = "win", Desc = "Frag >= 5k", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Frag >= 5k", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -19314,7 +17432,7 @@ function QuestGood4()
 				(Settings["Select Method Hop CDK1"] or {})["Hop Raid Castle [ Delay 20s Hop Because check Raids Castle ]"]
 			then
 				A.CreateNoti({
-					Title = "win",
+					Title = "Kryzex Hub",
 					Desc = "Waiting 20s for check raid castle if dont have will Server",
 					ShowTime = 5,
 				})
@@ -19326,7 +17444,7 @@ function QuestGood4()
 					SpecialHop("Raid Castle")
 				end
 			else
-				A.CreateNoti({ Title = "win", Desc = "Waint Raid Castle", ShowTime = 5 })
+				A.CreateNoti({ Title = "Kryzex Hub", Desc = "Waint Raid Castle", ShowTime = 5 })
 			end
 			wait(5)
 		end
@@ -19430,10 +17548,10 @@ function Questgood5()
 		TweenManager.CancelCurrent()
 	else
 		if Settings["Select Method Hop CDK1"] and Settings["Select Method Hop CDK1"]["Find Cake Queen"] then
-			A.CreateNoti({ Title = "win", Desc = 'Hop Server Find Cake Queen"', ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = 'Hop Server Find Cake Queen"', ShowTime = 5 })
 			HopServer()
 		else
-			A.CreateNoti({ Title = "win", Desc = 'Wating Cake Queen"', ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = 'Wating Cake Queen"', ShowTime = 5 })
 		end
 		wait(5)
 	end
@@ -19649,13 +17767,13 @@ function CheckMasterSword(g, R)
 end
 function GetCDK()
 	if not CheckItemInventory("Tushita") or not CheckItemInventory("Yama") then
-		A.CreateNoti({ Title = "win", Desc = "Get Tushita and Yama", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Get Tushita and Yama", ShowTime = 5 })
 		wait(5)
 		return
 	end
 	if CheckItemInventory("Tushita") and (CheckItemInventory("Yama")) then
 		if not CheckMasterSword("Yama", 350) or not CheckMasterSword("Tushita", 350) then
-			A.CreateNoti({ Title = "win", Desc = "Mastery >= 350", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Mastery >= 350", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -19914,7 +18032,7 @@ function GetTushita()
 				end
 			end
 		else
-			A.CreateNoti({ Title = "win", Desc = "Rip Indra Dont Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Rip Indra Dont Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -20310,7 +18428,7 @@ GetItemsSection.CreateToggle(
 )
 function autoCraftSharkAnchor()
 	if CheckItemInventory("Shark Anchor") then
-		A.CreateNoti({ Title = "win", Desc = "Done Shark Anchor", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Done Shark Anchor", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -20364,7 +18482,7 @@ GetItemsSection.CreateToggle(
 )
 function AutoYorumini()
 	if CheckItemInventory("Dark Dagger") then
-		A.CreateNoti({ Title = "win", Desc = "u haved Yoru Mini", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "u haved Yoru Mini", ShowTime = 5 })
 		return
 	end
 	local g = CheckNameBoss("rip_indra True Form")
@@ -20759,7 +18877,7 @@ function AutoUpgradeWeapon(R)
 	if m then
 		R = NameMaterials[m]
 		if not R then
-			A.CreateNoti({ Title = "win", Desc = "Not Support Material" .. m .. "Sorry", ShowTime = 5 })
+			A.CreateNoti({ Title = "Kryzex Hub", Desc = "Not Support Material" .. m .. "Sorry", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -21076,7 +19194,7 @@ function AutoCraftinMagnetVol()
 			wait(2)
 		end
 	else
-		A.CreateNoti({ Title = "win", Desc = "Done Craft Volcanic Magnet", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Done Craft Volcanic Magnet", ShowTime = 5 })
 		ToggleAutoCraftingVolcanicMagnet:SetStage(false)
 	end
 end
@@ -21171,7 +19289,7 @@ function AutoFindPrehistoric()
 			getgenv().TweenBoat:Pause()
 			getgenv().TweenBoat:Cancel()
 		end
-		A.CreateNoti({ Title = "win", Desc = "Prehistoric Island Spawned", ShowTime = 5 })
+		A.CreateNoti({ Title = "Kryzex Hub", Desc = "Prehistoric Island Spawned", ShowTime = 5 })
 		ToggleAutoFindPrehistoricIsland:SetStage(false)
 		wait(5)
 	end
@@ -22431,7 +20549,7 @@ local b = {
 	Username = "Binini Hub",
 	AvatarURL = "https://images-ext-1.discordapp.net/external/9LSZu__Uvs7I0N8MWag-JmwF2iT-pHCHSe2UdixGEXQ/%3Fsize%3D4096/https/cdn.discordapp.com/avatars/1262364141968949308/a_0c5fb64e2cbb35d029d73b44576c6a60.gif",
 	BannerURL = "https://cdn.discordapp.com/attachments/1017024488665264218/1262729537578471504/banner_server.jpg",
-	Title = "Banana Hub Notification",
+	Title = "Kryzex Hub Notification",
 	FooterText = "Binini Hub",
 	Color = 16776960,
 }
@@ -22531,7 +20649,7 @@ function Webhookprofile()
 			BannerURL = "https://cdn.discordapp.com/attachments/1017024488665264218/1262729537578471504/banner_server.jpg",
 			AvatarURL = "https://images-ext-1.discordapp.net/external/9LSZu__Uvs7I0N8MWag-JmwF2iT-pHCHSe2UdixGEXQ/%3Fsize%3D4096/https/cdn.discordapp.com/avatars/1262364141968949308/a_0c5fb64e2cbb35d029d73b44576c6a60.gif",
 			Username = "Binini Hub",
-			Title = "<:bananacon:1261744974534541352> Banana Hub Notification <:bananacon:1261744974534541352>",
+			Title = "<:bananacon:1261744974534541352> Kryzex Hub Notification <:bananacon:1261744974534541352>",
 			FooterText = "Binini Hub",
 			FruitMinValue = 1000000,
 			ItemMinRarity = 3,
@@ -23035,7 +21153,7 @@ spawn(function()
 end)
 a.CreateButton({ Title = "Copy Config" }, function()
 	setclipboard(b((HttpService:JSONDecode(readfile(FolderName .. "/" .. SaveFileName)))))
-	A.CreateNoti({ Title = "win", Desc = "Successfully Copy Config", ShowTime = 5 })
+	A.CreateNoti({ Title = "Kryzex Hub", Desc = "Successfully Copy Config", ShowTime = 5 })
 end)
 a.CreateBind({ Title = "Toggle GUI", Key = Enum.KeyCode.LeftControl }, function()
 	if getgenv().UIToggled == nil then
@@ -23065,8 +21183,8 @@ spawn(function()
 
 		local LOADER = [==[
 repeat task.wait() until game:IsLoaded()
-local SOURCE = getgenv().W_SOURCE
-local CACHE = "W/win.lua"
+local SOURCE = getgenv().KRYZEX_SOURCE
+local CACHE = "Kryzex Hub/main.lua"
 
 local function compile(src)
 	if type(src) ~= "string" or src == "" then
@@ -23083,16 +21201,16 @@ if type(SOURCE) == "string" and SOURCE ~= "" then
 		if fn then
 			from = "git"
 			pcall(function()
-				if not isfolder("W") then
-					makefolder("W")
+				if not isfolder("Kryzex Hub") then
+					makefolder("Kryzex Hub")
 				end
 				writefile(CACHE, body)
 			end)
 		else
-			warn("[win] downloaded file did not compile (wrong URL, 404, or private repo?), trying the cached copy")
+			warn("[Kryzex Hub] downloaded file did not compile (wrong URL, 404, or private repo?), trying the cached copy")
 		end
 	else
-		warn("[win] download failed: " .. tostring(body) .. ", trying the cached copy")
+		warn("[Kryzex Hub] download failed: " .. tostring(body) .. ", trying the cached copy")
 	end
 end
 if not fn then
@@ -23103,15 +21221,14 @@ if not fn then
 	end
 end
 if not fn then
-	warn("[win] nothing to run: set getgenv().W_SOURCE to your raw git URL, or put win.lua at " .. CACHE)
+	warn("[Kryzex Hub] nothing to run: set getgenv().KRYZEX_SOURCE to your raw git URL, or put main.lua at " .. CACHE)
 	return
 end
-print("[win] running script from " .. from)
+print("[Kryzex Hub] running script from " .. from)
 return fn()
 ]==]
-		local DEFAULT_SOURCE = "https://raw.githubusercontent.com/hoaibao411/win/refs/heads/main/iloveVN"
-		local src = type(getgenv().W_SOURCE) == "string" and getgenv().W_SOURCE ~= "" and getgenv().W_SOURCE or DEFAULT_SOURCE
-		T("getgenv().W_SOURCE = " .. string.format("%q", src) .. "\n" .. LOADER)
+		local src = type(getgenv().KRYZEX_SOURCE) == "string" and getgenv().KRYZEX_SOURCE ~= "" and getgenv().KRYZEX_SOURCE or nil
+		T((src and ("getgenv().KRYZEX_SOURCE = " .. string.format("%q", src) .. "\n") or "") .. LOADER)
 	end)
 end)
 loadstring(
@@ -23160,7 +21277,7 @@ if not getgenv().WMainLoop then
 		if tick() - lastHopTick >= 500 then
 			lastHopTick = tick()
 			pcall(function()
-				writefile("W/Jobid.json", HttpService:JSONEncode({}))
+				writefile("Kryzex Hub/Jobid.json", HttpService:JSONEncode({}))
 			end)
 		end
 		pcall(function()
@@ -23242,7 +21359,7 @@ if not getgenv().WMainLoop then
 						if b then
 							SpecialHop(b)
 						else
-							A.CreateNoti({ Title = "win", Desc = "Full Sword Legendary", ShowTime = 5 })
+							A.CreateNoti({ Title = "Kryzex Hub", Desc = "Full Sword Legendary", ShowTime = 5 })
 						end
 					end
 				end
@@ -23259,5 +21376,11 @@ if not getgenv().WMainLoop then
 		end
 	end)
 end
+local NoticePage = Main.CreatePage({ Page_Name = "Thông báo", Page_Title = "Thông báo" })
+local NoticeSection = NoticePage.CreateSection("KRYZEX SIGNAL")
+NoticeSection.CreateLabel({ Title = "KX7F-29QZ-4M8V-1R6P-AX03" })
+NoticeSection.CreateLabel({ Title = "9VQ2-MX71-K4ZR-8P0L-DF56" })
+NoticeSection.CreateLabel({ Title = "R6TP-0KXA-93VM-QZ41-7NED" })
+NoticeSection.CreateLabel({ Title = "Z4N8-QL2P-71XF-0RKM-6V9A" })
 pcall(A.FlushDefaults)
-getgenv().__BF_LOADED = true
+getgenv().__KRYZEX_HUB_LOADED = true
